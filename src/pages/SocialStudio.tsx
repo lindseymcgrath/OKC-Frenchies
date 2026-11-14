@@ -65,6 +65,14 @@ import {
   uploadDataUrlIfNeeded,
   upsertCloudTemplate
 } from '../utils/studioVault';
+import {
+  CanvasQueueEntry,
+  DrawableMedia,
+  buildSandwichCompositor,
+  getDrawableDims,
+  loadVideoElement,
+  runCompositedVideoReelExport
+} from './socialStudioVideoExport';
 
 const DEFAULT_QUOTES: Record<string, string> = {
   'phatty-patty': '"Our sweet Chocolate Tri Merle keeper—chunky, wrinkly, and staying right here at OKC Frenchies."',
@@ -2715,47 +2723,6 @@ const loadImageElement = (src: string): Promise<HTMLImageElement | null> =>
     img.onload = () => resolve(img);
     img.onerror = () => resolve(null);
     img.src = src;
-  });
-
-type DrawableMedia = HTMLImageElement | HTMLVideoElement;
-
-const getDrawableDims = (m: DrawableMedia | null): { w: number; h: number } => {
-  if (!m) return { w: 0, h: 0 };
-  if (m instanceof HTMLVideoElement) {
-    return { w: m.videoWidth, h: m.videoHeight };
-  }
-  return { w: m.naturalWidth, h: m.naturalHeight };
-};
-
-const loadVideoElement = (src: string, muted = true): Promise<HTMLVideoElement | null> =>
-  new Promise((resolve) => {
-    if (!src) {
-      resolve(null);
-      return;
-    }
-    const vid = document.createElement('video');
-    if (/^https?:\/\//i.test(src)) vid.crossOrigin = 'anonymous';
-    vid.muted = muted;
-    vid.playsInline = true;
-    vid.preload = 'auto';
-    let settled = false;
-    const finish = (res: HTMLVideoElement | null) => {
-      if (settled) return;
-      settled = true;
-      vid.onloadeddata = null;
-      vid.oncanplay = null;
-      vid.onerror = null;
-      resolve(res);
-    };
-    const onReady = () => {
-      if (vid.videoWidth > 0) finish(vid);
-    };
-    vid.onloadeddata = onReady;
-    vid.oncanplay = onReady;
-    vid.onerror = () => finish(null);
-    vid.src = src;
-    vid.load();
-    setTimeout(() => finish(vid.videoWidth > 0 ? vid : null), 8000);
   });
 
 const compressImageFileToDataUrl = (file: File, maxDim = 1280, quality = 0.84): Promise<string> =>
@@ -16959,11 +16926,8 @@ const SocialStudio: React.FC = () => {
     ctx.restore();
   };
 
-  // Shared 1080px Canvas Frame Painter (Used by both PNG Export & Live Video Reel Recorder!)
-  const paintSlideToCanvas = (
-    ctx: CanvasRenderingContext2D,
+  const createSlideCanvasHelpers = (
     slide: SlideState,
-    mainMedia: DrawableMedia | null,
     overlayMediaMap: Map<string, DrawableMedia>
   ) => {
     const tTheme: TextCardTheme = slide.textCardTheme || 'arch-crest';
@@ -16977,131 +16941,67 @@ const SocialStudio: React.FC = () => {
       slide.customBgColor,
       slide.customWindowColor
     );
-    const outerGrad = ctx.createLinearGradient(0, 0, 1080, canvasH);
-    outerGrad.addColorStop(0, geom.outerBg1);
-    outerGrad.addColorStop(1, geom.outerBg2);
-    ctx.fillStyle = outerGrad;
-    ctx.fillRect(0, 0, 1080, canvasH);
-
-    const blocks = resolveSlideBlocks(slide, geom, canvasH).filter((b) => b.visible);
+    const blocks = resolveSlideBlocks(slide, geom, canvasH).filter((b) => b.visible !== false);
     const cardBgHex = geom.cardBg || '#FFFFFF';
-    for (const b of blocks.filter((blk) => blk.zIndex < 2).sort((a, c) => a.zIndex - c.zIndex)) {
-      drawShapeBlockOnCanvas(ctx, b, cardBgHex);
-    }
-
-    if (geom.hasCard) {
-      if (geom.cardHardShadowColor) {
-        ctx.save();
-        roundRectPath(
-          ctx,
-          geom.cardX + 12,
-          geom.cardY + 12,
-          geom.cardW,
-          geom.cardH,
-          geom.cardTopR,
-          geom.cardTopR,
-          geom.cardBottomR,
-          geom.cardBottomR
-        );
-        ctx.fillStyle = geom.cardHardShadowColor;
-        ctx.fill();
-        ctx.restore();
-      }
-      ctx.save();
-      ctx.shadowColor = geom.cardHardShadowColor ? 'transparent' : 'rgba(28,38,33,0.12)';
-      ctx.shadowBlur = geom.cardHardShadowColor ? 0 : 50;
-      ctx.shadowOffsetY = geom.cardHardShadowColor ? 0 : 20;
-      if (geom.chamferCut > 0) {
-        chamferRectPath(ctx, geom.cardX, geom.cardY, geom.cardW, geom.cardH, geom.chamferCut);
-      } else {
-        roundRectPath(
-          ctx,
-          geom.cardX,
-          geom.cardY,
-          geom.cardW,
-          geom.cardH,
-          geom.cardTopR,
-          geom.cardTopR,
-          geom.cardBottomR,
-          geom.cardBottomR
-        );
-      }
-      ctx.fillStyle = geom.cardBg;
-      ctx.fill();
-      ctx.restore();
-
-      if (slide.preset === 'k9ss-titanium-pedestal') {
-        ctx.save();
-        roundRectPath(
-          ctx,
-          geom.cardX,
-          geom.cardY,
-          geom.cardW,
-          geom.cardH,
-          geom.cardTopR,
-          geom.cardTopR,
-          geom.cardBottomR,
-          geom.cardBottomR
-        );
-        ctx.clip();
-        const glowSpecs: [number, number, number, string, string][] = [
-          [geom.cardX + geom.cardW * 0.16, geom.cardY + geom.cardH * 0.14, geom.cardW * 0.56, 'rgba(209, 26, 42, 0.26)', 'rgba(209, 26, 42, 0)'],
-          [geom.cardX + geom.cardW * 0.85, geom.cardY + geom.cardH * 0.18, geom.cardW * 0.54, 'rgba(212, 175, 55, 0.24)', 'rgba(212, 175, 55, 0)'],
-          [geom.cardX + geom.cardW * 0.5, geom.cardY + geom.cardH * 0.88, geom.cardW * 0.62, 'rgba(30, 58, 138, 0.32)', 'rgba(30, 58, 138, 0)']
-        ];
-        for (const [gx, gy, gr, c0, c1] of glowSpecs) {
-          const rg = ctx.createRadialGradient(gx, gy, 0, gx, gy, gr);
-          rg.addColorStop(0, c0);
-          rg.addColorStop(1, c1);
-          ctx.fillStyle = rg;
-          ctx.fillRect(geom.cardX, geom.cardY, geom.cardW, geom.cardH);
-        }
-        ctx.restore();
-      }
-
-      if (geom.chamferCut > 0) {
-        chamferRectPath(ctx, geom.cardX, geom.cardY, geom.cardW, geom.cardH, geom.chamferCut);
-      } else {
-        roundRectPath(
-          ctx,
-          geom.cardX,
-          geom.cardY,
-          geom.cardW,
-          geom.cardH,
-          geom.cardTopR,
-          geom.cardTopR,
-          geom.cardBottomR,
-          geom.cardBottomR
-        );
-      }
-      if (slide.preset === 'k9ss-titanium-pedestal') {
-        const borderGrad = ctx.createLinearGradient(
-          geom.cardX,
-          geom.cardY,
-          geom.cardX + geom.cardW,
-          geom.cardY + geom.cardH
-        );
-        borderGrad.addColorStop(0, '#D32F2F');
-        borderGrad.addColorStop(0.5, '#D4AF37');
-        borderGrad.addColorStop(1, '#1E3A8A');
-        ctx.strokeStyle = borderGrad;
-        ctx.lineWidth = 3;
-      } else {
-        ctx.strokeStyle = geom.cardBorder;
-        ctx.lineWidth = geom.cardBorderWidth;
-      }
-      ctx.stroke();
-    }
-
     const underMaxZ = geom.hasPhoto && slide.preset !== 'minimal' ? 4 : PHOTO_WINDOW_Z;
-    for (const b of blocks
-      .filter((blk) => blk.zIndex >= 2 && blk.zIndex < underMaxZ)
-      .sort((a, c) => a.zIndex - c.zIndex)) {
-      drawShapeBlockOnCanvas(ctx, b, cardBgHex);
-    }
 
-    if (geom.hasPhoto) {
-      ctx.save();
+    const behindQueue: CanvasQueueEntry[] = [
+      ...blocks
+        .filter((b) => b.zIndex >= 4 && b.zIndex < PHOTO_WINDOW_Z)
+        .map((block) => ({ kind: 'block' as const, z: block.zIndex, block })),
+      ...slide.layers
+        .map((layer, i) => ({
+          kind: 'text' as const,
+          z: layer.zIndex ?? 10 + i * 2,
+          layer
+        }))
+        .filter(
+          (item) =>
+            item.layer.visible !== false &&
+            Boolean(item.layer.text.trim()) &&
+            isBehindPhotoZ(item.layer.zIndex, slide.preset, 10)
+        ),
+      ...(slide.photoOverlays || [])
+        .map((overlay, i) => ({
+          kind: 'overlay' as const,
+          z: overlay.zIndex ?? 30 + i * 2,
+          overlay
+        }))
+        .filter(
+          (item) =>
+            item.overlay.visible !== false &&
+            Boolean(item.overlay.src) &&
+            isBehindPhotoZ(item.overlay.zIndex, slide.preset, 30)
+        )
+    ].sort((a, b) => a.z - b.z);
+
+    const exportQueue: CanvasQueueEntry[] = [
+      ...blocks
+        .filter((b) => b.zIndex >= PHOTO_WINDOW_Z)
+        .map((block) => ({ kind: 'block' as const, z: block.zIndex, block })),
+      ...slide.layers
+        .map((layer, i) => ({ kind: 'text' as const, z: layer.zIndex ?? 10 + i * 2, layer }))
+        .filter(
+          (item) =>
+            item.layer.visible !== false &&
+            Boolean(item.layer.text.trim()) &&
+            !isBehindPhotoZ(item.layer.zIndex, slide.preset, 10)
+        ),
+      ...(slide.photoOverlays || [])
+        .map((overlay, i) => ({
+          kind: 'overlay' as const,
+          z: overlay.zIndex ?? 30 + i * 2,
+          overlay
+        }))
+        .filter(
+          (item) =>
+            item.overlay.visible !== false &&
+            Boolean(item.overlay.src) &&
+            !isBehindPhotoZ(item.overlay.zIndex, slide.preset, 30)
+        )
+    ].sort((a, b) => a.z - b.z);
+
+    const clipPhotoWindow = (ctx: CanvasRenderingContext2D) => {
       if (geom.isEllipsePhoto) {
         ctx.beginPath();
         ctx.ellipse(
@@ -17137,6 +17037,131 @@ const SocialStudio: React.FC = () => {
         );
       }
       ctx.clip();
+    };
+
+    const paintOuterAndCardBase = (ctx: CanvasRenderingContext2D) => {
+      const outerGrad = ctx.createLinearGradient(0, 0, 1080, canvasH);
+      outerGrad.addColorStop(0, geom.outerBg1);
+      outerGrad.addColorStop(1, geom.outerBg2);
+      ctx.fillStyle = outerGrad;
+      ctx.fillRect(0, 0, 1080, canvasH);
+
+      for (const b of blocks.filter((blk) => blk.zIndex < 2).sort((a, c) => a.zIndex - c.zIndex)) {
+        drawShapeBlockOnCanvas(ctx, b, cardBgHex);
+      }
+
+      if (geom.hasCard) {
+        if (geom.cardHardShadowColor) {
+          ctx.save();
+          roundRectPath(
+            ctx,
+            geom.cardX + 12,
+            geom.cardY + 12,
+            geom.cardW,
+            geom.cardH,
+            geom.cardTopR,
+            geom.cardTopR,
+            geom.cardBottomR,
+            geom.cardBottomR
+          );
+          ctx.fillStyle = geom.cardHardShadowColor;
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.save();
+        ctx.shadowColor = geom.cardHardShadowColor ? 'transparent' : 'rgba(28,38,33,0.12)';
+        ctx.shadowBlur = geom.cardHardShadowColor ? 0 : 50;
+        ctx.shadowOffsetY = geom.cardHardShadowColor ? 0 : 20;
+        if (geom.chamferCut > 0) {
+          chamferRectPath(ctx, geom.cardX, geom.cardY, geom.cardW, geom.cardH, geom.chamferCut);
+        } else {
+          roundRectPath(
+            ctx,
+            geom.cardX,
+            geom.cardY,
+            geom.cardW,
+            geom.cardH,
+            geom.cardTopR,
+            geom.cardTopR,
+            geom.cardBottomR,
+            geom.cardBottomR
+          );
+        }
+        ctx.fillStyle = geom.cardBg;
+        ctx.fill();
+        ctx.restore();
+
+        if (slide.preset === 'k9ss-titanium-pedestal') {
+          ctx.save();
+          roundRectPath(
+            ctx,
+            geom.cardX,
+            geom.cardY,
+            geom.cardW,
+            geom.cardH,
+            geom.cardTopR,
+            geom.cardTopR,
+            geom.cardBottomR,
+            geom.cardBottomR
+          );
+          ctx.clip();
+          const glowSpecs: [number, number, number, string, string][] = [
+            [geom.cardX + geom.cardW * 0.16, geom.cardY + geom.cardH * 0.14, geom.cardW * 0.56, 'rgba(209, 26, 42, 0.26)', 'rgba(209, 26, 42, 0)'],
+            [geom.cardX + geom.cardW * 0.85, geom.cardY + geom.cardH * 0.18, geom.cardW * 0.54, 'rgba(212, 175, 55, 0.24)', 'rgba(212, 175, 55, 0)'],
+            [geom.cardX + geom.cardW * 0.5, geom.cardY + geom.cardH * 0.88, geom.cardW * 0.62, 'rgba(30, 58, 138, 0.32)', 'rgba(30, 58, 138, 0)']
+          ];
+          for (const [gx, gy, gr, c0, c1] of glowSpecs) {
+            const rg = ctx.createRadialGradient(gx, gy, 0, gx, gy, gr);
+            rg.addColorStop(0, c0);
+            rg.addColorStop(1, c1);
+            ctx.fillStyle = rg;
+            ctx.fillRect(geom.cardX, geom.cardY, geom.cardW, geom.cardH);
+          }
+          ctx.restore();
+        }
+
+        if (geom.chamferCut > 0) {
+          chamferRectPath(ctx, geom.cardX, geom.cardY, geom.cardW, geom.cardH, geom.chamferCut);
+        } else {
+          roundRectPath(
+            ctx,
+            geom.cardX,
+            geom.cardY,
+            geom.cardW,
+            geom.cardH,
+            geom.cardTopR,
+            geom.cardTopR,
+            geom.cardBottomR,
+            geom.cardBottomR
+          );
+        }
+        if (slide.preset === 'k9ss-titanium-pedestal') {
+          const borderGrad = ctx.createLinearGradient(
+            geom.cardX,
+            geom.cardY,
+            geom.cardX + geom.cardW,
+            geom.cardY + geom.cardH
+          );
+          borderGrad.addColorStop(0, '#D32F2F');
+          borderGrad.addColorStop(0.5, '#D4AF37');
+          borderGrad.addColorStop(1, '#1E3A8A');
+          ctx.strokeStyle = borderGrad;
+          ctx.lineWidth = 3;
+        } else {
+          ctx.strokeStyle = geom.cardBorder;
+          ctx.lineWidth = geom.cardBorderWidth;
+        }
+        ctx.stroke();
+      }
+
+      for (const b of blocks
+        .filter((blk) => blk.zIndex >= 2 && blk.zIndex < underMaxZ)
+        .sort((a, c) => a.zIndex - c.zIndex)) {
+        drawShapeBlockOnCanvas(ctx, b, cardBgHex);
+      }
+    };
+
+    const paintPhotoBackdrop = (ctx: CanvasRenderingContext2D) => {
       const defaultWinForPreset = WEBSITE_PRESET_SURFACES[slide.preset]?.win;
       const pedestal =
         !slide.customWindowColor && (!slide.windowStyle || slide.windowStyle === defaultWinForPreset)
@@ -17183,93 +17208,9 @@ const SocialStudio: React.FC = () => {
         ctx.fillStyle = geom.photoBackdrop || '#EFECE4';
         ctx.fillRect(geom.photoX, geom.photoY, geom.photoW, geom.photoH);
       }
+    };
 
-      if (slide.preset !== 'minimal') {
-        const behindQueue: (
-          | { kind: 'block'; z: number; block: ShapeBlockLayer }
-          | { kind: 'text'; z: number; layer: TextLayer }
-          | { kind: 'overlay'; z: number; overlay: PhotoOverlayLayer }
-        )[] = [
-          ...blocks
-            .filter((b) => b.zIndex >= 4 && b.zIndex < PHOTO_WINDOW_Z)
-            .map((block) => ({ kind: 'block' as const, z: block.zIndex, block })),
-          ...slide.layers
-            .map((layer, i) => ({
-              kind: 'text' as const,
-              z: layer.zIndex ?? 10 + i * 2,
-              layer
-            }))
-            .filter(
-              (item) =>
-                item.layer.visible &&
-                Boolean(item.layer.text.trim()) &&
-                isBehindPhotoZ(item.layer.zIndex, slide.preset, 10)
-            ),
-          ...(slide.photoOverlays || [])
-            .map((overlay, i) => ({
-              kind: 'overlay' as const,
-              z: overlay.zIndex ?? 30 + i * 2,
-              overlay
-            }))
-            .filter(
-              (item) =>
-                item.overlay.visible &&
-                Boolean(item.overlay.src) &&
-                isBehindPhotoZ(item.overlay.zIndex, slide.preset, 30)
-            )
-        ].sort((a, b) => a.z - b.z);
-
-        for (const entry of behindQueue) {
-          if (entry.kind === 'block') {
-            drawShapeBlockOnCanvas(ctx, entry.block, cardBgHex);
-          } else if (entry.kind === 'overlay') {
-            drawPhotoOverlayOnCanvas(ctx, entry.overlay, overlayMediaMap);
-          } else {
-            drawTextLayerOnCanvas(ctx, entry.layer, slide.preset);
-          }
-        }
-      }
-
-      const mainDims = getDrawableDims(mainMedia);
-      const mainReady =
-        mainMedia &&
-        mainDims.w > 0 &&
-        mainDims.h > 0 &&
-        !(mainMedia instanceof HTMLVideoElement && mainMedia.readyState < 2);
-      if (mainReady && mainMedia) {
-        const isContain = slide.photoFit === 'contain';
-        const mediaScale =
-          (isContain
-            ? Math.min(geom.photoW / mainDims.w, geom.photoH / mainDims.h) * 0.88
-            : Math.max(geom.photoW / mainDims.w, geom.photoH / mainDims.h)) * slide.zoom;
-        const drawW = mainDims.w * mediaScale;
-        const drawH = mainDims.h * mediaScale;
-        const drawX = geom.photoX + (geom.photoW - drawW) / 2 + slide.panX;
-        const drawY = geom.photoY + (geom.photoH - drawH) / 2 + slide.panY;
-        const rotRad = ((slide.photoRotation || 0) * Math.PI) / 180;
-        if (Math.abs(rotRad) > 0.0001 || isContain) {
-          ctx.save();
-          if (Math.abs(rotRad) > 0.0001) {
-            ctx.translate(drawX + drawW / 2, drawY + drawH / 2);
-            ctx.rotate(rotRad);
-          }
-          if (isContain) {
-            ctx.shadowColor = 'rgba(0, 0, 0, 0.34)';
-            ctx.shadowBlur = 34;
-            ctx.shadowOffsetY = 16;
-          }
-          ctx.drawImage(
-            mainMedia,
-            Math.abs(rotRad) > 0.0001 ? -drawW / 2 : drawX,
-            Math.abs(rotRad) > 0.0001 ? -drawH / 2 : drawY,
-            drawW,
-            drawH
-          );
-          ctx.restore();
-        } else {
-          ctx.drawImage(mainMedia, drawX, drawY, drawW, drawH);
-        }
-      }
+    const paintPhotoDimAndScrim = (ctx: CanvasRenderingContext2D) => {
       if (slide.photoDim > 0) {
         ctx.fillStyle = `rgba(20, 28, 24, ${slide.photoDim})`;
         ctx.fillRect(geom.photoX, geom.photoY, geom.photoW, geom.photoH);
@@ -17284,51 +17225,134 @@ const SocialStudio: React.FC = () => {
         ctx.fillStyle = scrimGrad;
         ctx.fillRect(geom.photoX, scrimY, geom.photoW, scrimH);
       }
+    };
+
+    const drawStaticMainMedia = (ctx: CanvasRenderingContext2D, mainMedia: DrawableMedia) => {
+      const mainDims = getDrawableDims(mainMedia);
+      const mainReady =
+        mainMedia &&
+        mainDims.w > 0 &&
+        mainDims.h > 0 &&
+        !(mainMedia instanceof HTMLVideoElement && mainMedia.readyState < 2);
+      if (!mainReady) return;
+      const isContain = slide.photoFit === 'contain';
+      const mediaScale =
+        (isContain
+          ? Math.min(geom.photoW / mainDims.w, geom.photoH / mainDims.h) * 0.88
+          : Math.max(geom.photoW / mainDims.w, geom.photoH / mainDims.h)) * slide.zoom;
+      const drawW = mainDims.w * mediaScale;
+      const drawH = mainDims.h * mediaScale;
+      const drawX = geom.photoX + (geom.photoW - drawW) / 2 + slide.panX;
+      const drawY = geom.photoY + (geom.photoH - drawH) / 2 + slide.panY;
+      const rotRad = ((slide.photoRotation || 0) * Math.PI) / 180;
+      if (Math.abs(rotRad) > 0.0001 || isContain) {
+        ctx.save();
+        if (Math.abs(rotRad) > 0.0001) {
+          ctx.translate(drawX + drawW / 2, drawY + drawH / 2);
+          ctx.rotate(rotRad);
+        }
+        if (isContain) {
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.34)';
+          ctx.shadowBlur = 34;
+          ctx.shadowOffsetY = 16;
+        }
+        ctx.drawImage(
+          mainMedia,
+          Math.abs(rotRad) > 0.0001 ? -drawW / 2 : drawX,
+          Math.abs(rotRad) > 0.0001 ? -drawH / 2 : drawY,
+          drawW,
+          drawH
+        );
+        ctx.restore();
+      } else {
+        ctx.drawImage(mainMedia, drawX, drawY, drawW, drawH);
+      }
+    };
+
+    const drawStaticQueueEntry = (ctx: CanvasRenderingContext2D, entry: CanvasQueueEntry) => {
+      if (entry.kind === 'block') {
+        drawShapeBlockOnCanvas(ctx, entry.block, cardBgHex);
+      } else if (entry.kind === 'overlay') {
+        drawPhotoOverlayOnCanvas(ctx, entry.overlay, overlayMediaMap);
+      } else {
+        drawTextLayerOnCanvas(ctx, entry.layer, slide.preset);
+      }
+    };
+
+    return {
+      geom,
+      behindQueue,
+      exportQueue,
+      clipPhotoWindow,
+      paintOuterAndCardBase,
+      paintPhotoBackdrop,
+      paintPhotoDimAndScrim,
+      drawStaticMainMedia,
+      drawStaticQueueEntry
+    };
+  };
+
+  // Shared 1080px Canvas Frame Painter (Used by PNG Export)
+  const paintSlideToCanvas = (
+    ctx: CanvasRenderingContext2D,
+    slide: SlideState,
+    mainMedia: DrawableMedia | null,
+    overlayMediaMap: Map<string, DrawableMedia>
+  ) => {
+    const h = createSlideCanvasHelpers(slide, overlayMediaMap);
+    h.paintOuterAndCardBase(ctx);
+
+    if (h.geom.hasPhoto) {
+      ctx.save();
+      h.clipPhotoWindow(ctx);
+      h.paintPhotoBackdrop(ctx);
+
+      if (slide.preset !== 'minimal') {
+        for (const entry of h.behindQueue) {
+          h.drawStaticQueueEntry(ctx, entry);
+        }
+      }
+
+      if (mainMedia) {
+        h.drawStaticMainMedia(ctx, mainMedia);
+      }
+      h.paintPhotoDimAndScrim(ctx);
       ctx.restore();
     }
 
-    // Render Shape Blocks, Text Pills & Secondary Photo/Video Overlays in true unified Z-Index order!
-    const exportQueue: (
-      | { kind: 'block'; z: number; block: ShapeBlockLayer }
-      | { kind: 'text'; z: number; layer: TextLayer }
-      | { kind: 'overlay'; z: number; overlay: PhotoOverlayLayer }
-    )[] = [
-      ...blocks
-        .filter((b) => b.zIndex >= PHOTO_WINDOW_Z)
-        .map((block) => ({ kind: 'block' as const, z: block.zIndex, block })),
-      ...slide.layers
-        .map((layer, i) => ({ kind: 'text' as const, z: layer.zIndex ?? 10 + i * 2, layer }))
-        .filter(
-          (item) =>
-            item.layer.visible &&
-            Boolean(item.layer.text.trim()) &&
-            !isBehindPhotoZ(item.layer.zIndex, slide.preset, 10)
-        ),
-      ...(slide.photoOverlays || [])
-        .map((overlay, i) => ({
-          kind: 'overlay' as const,
-          z: overlay.zIndex ?? 30 + i * 2,
-          overlay
-        }))
-        .filter(
-          (item) =>
-            item.overlay.visible &&
-            Boolean(item.overlay.src) &&
-            !isBehindPhotoZ(item.overlay.zIndex, slide.preset, 30)
-        )
-    ].sort((a, b) => a.z - b.z);
-
-    for (const entry of exportQueue) {
-      if (entry.kind === 'block') {
-        drawShapeBlockOnCanvas(ctx, entry.block, cardBgHex);
-        continue;
-      }
-      if (entry.kind === 'overlay') {
-        drawPhotoOverlayOnCanvas(ctx, entry.overlay, overlayMediaMap);
-        continue;
-      }
-      drawTextLayerOnCanvas(ctx, entry.layer, slide.preset);
+    for (const entry of h.exportQueue) {
+      h.drawStaticQueueEntry(ctx, entry);
     }
+  };
+
+  const buildSlideVideoCompositor = (
+    slide: SlideState,
+    mainMedia: DrawableMedia | null,
+    overlayMediaMap: Map<string, DrawableMedia>
+  ) => {
+    const h = createSlideCanvasHelpers(slide, overlayMediaMap);
+    return buildSandwichCompositor({
+      slide,
+      canvasH,
+      hasPhoto: h.geom.hasPhoto,
+      hasBottomScrim: Boolean(h.geom.photoBottomScrim),
+      photoBox: {
+        photoX: h.geom.photoX,
+        photoY: h.geom.photoY,
+        photoW: h.geom.photoW,
+        photoH: h.geom.photoH
+      },
+      behindQueue: h.behindQueue,
+      exportQueue: h.exportQueue,
+      mainMedia,
+      overlayMediaMap,
+      clipPhotoWindow: h.clipPhotoWindow,
+      paintOuterAndCardBase: h.paintOuterAndCardBase,
+      paintPhotoBackdrop: h.paintPhotoBackdrop,
+      paintPhotoDimAndScrim: h.paintPhotoDimAndScrim,
+      drawStaticMainMedia: h.drawStaticMainMedia,
+      drawStaticQueueEntry: h.drawStaticQueueEntry
+    });
   };
 
   // Exact 1:1 Canvas PNG Renderer for ANY Slide
@@ -17361,7 +17385,7 @@ const SocialStudio: React.FC = () => {
 
     const overlayMediaMap = new Map<string, DrawableMedia>();
     for (const ov of slide.photoOverlays || []) {
-      if (!ov.visible || !ov.src) continue;
+      if (ov.visible === false || !ov.src) continue;
       const loaded =
         ov.mediaType === 'video' ? await loadVideoElement(ov.src, true) : await loadImageElement(ov.src);
       if (loaded) overlayMediaMap.set(ov.id, loaded);
@@ -17672,320 +17696,35 @@ const SocialStudio: React.FC = () => {
   // Real-Time 1080px Themed Video Reel Recorder & Exporter
   const handleExportVideoReel = async (preferShare: boolean) => {
     if (videoExporting) return;
+    const baseSlug = (
+      contentMode === 'puppies' || contentMode === 'studs'
+        ? selectedDog?.name || 'card'
+        : activeTopicItem?.id || 'okcfrenchies'
+    )
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-');
 
-    const stageVid = stageVideoRef.current;
-    const wasStagePlaying = Boolean(stageVid && !stageVid.paused);
-    const prevStageLoop = stageVid?.loop ?? true;
-    const prevStageMuted = stageVid?.muted ?? Boolean(activeSlide.videoMuted ?? true);
-
-    // Synchronously unlock playback inside the user's tap gesture before any await (required on iOS Safari)
-    if (stageVid && activeSlide.preset !== 'no-photo' && activeSlide.videoSrc) {
-      try {
-        stageVid.loop = false;
-        stageVid.currentTime = 0;
-        stageVid.play().catch(() => { });
-      } catch {
-        // Ignore synchronous play errors
-      }
-    }
-
-    if (document.fonts?.ready) {
-      await document.fonts.ready;
-    }
-    await preloadBrandLogos();
-
-    const canvas = document.createElement('canvas') as HTMLCanvasElement & {
-      captureStream?: (fps?: number) => MediaStream;
-    };
-    canvas.width = 1080;
-    canvas.height = canvasH;
-    canvas.style.cssText =
-      'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0.01;pointer-events:none;';
-    const ctx = canvas.getContext('2d');
-    if (!ctx || typeof canvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
-      if (stageVid) {
-        stageVid.loop = prevStageLoop;
-      }
-      alert('Video reel export requires a modern Safari, Chrome, or Edge browser.');
-      return;
-    }
-
-    document.body.appendChild(canvas);
-    setVideoExporting(true);
-    setVideoExportProgress(0);
-    setReadyVideoExport((prev) => {
-      if (prev?.url) URL.revokeObjectURL(prev.url);
-      return null;
+    await runCompositedVideoReelExport({
+      activeSlide,
+      canvasH,
+      stageVid: stageVideoRef.current,
+      preferShare,
+      baseSlug,
+      ratio,
+      preloadAssets: async () => {
+        if (document.fonts?.ready) {
+          await document.fonts.ready;
+        }
+        await preloadBrandLogos();
+      },
+      loadImage: loadImageElement,
+      buildCompositor: (mainMedia, overlayMediaMap) =>
+        buildSlideVideoCompositor(activeSlide, mainMedia, overlayMediaMap),
+      stopVideoExportRef,
+      setVideoExporting,
+      setVideoExportProgress,
+      setReadyVideoExport
     });
-
-    const createdVideosToCleanup: HTMLVideoElement[] = [];
-    const mountedTempVideos: HTMLVideoElement[] = [];
-    const playbackVideos: HTMLVideoElement[] = [];
-    const liveOverlayVideos: Array<{
-      el: HTMLVideoElement;
-      prevLoop: boolean;
-      prevMuted: boolean;
-      wasPaused: boolean;
-    }> = [];
-
-    try {
-      let mainMedia: DrawableMedia | null = null;
-      if (activeSlide.preset !== 'no-photo') {
-        if (activeSlide.videoSrc) {
-          if (stageVid && stageVid.videoWidth > 0) {
-            mainMedia = stageVid;
-            playbackVideos.push(stageVid);
-          } else {
-            const mv = await loadVideoElement(activeSlide.videoSrc, Boolean(activeSlide.videoMuted));
-            if (mv) {
-              mv.style.cssText =
-                'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0.01;pointer-events:none;';
-              document.body.appendChild(mv);
-              mountedTempVideos.push(mv);
-              createdVideosToCleanup.push(mv);
-              playbackVideos.push(mv);
-              mainMedia = mv;
-            }
-          }
-        } else if (activeSlide.photoSrc) {
-          mainMedia = await loadImageElement(activeSlide.photoSrc);
-        }
-      }
-
-      const overlayMediaMap = new Map<string, DrawableMedia>();
-      for (const ov of activeSlide.photoOverlays || []) {
-        if (!ov.visible || !ov.src) continue;
-        if (ov.mediaType === 'video') {
-          const domOvVid = document.querySelector<HTMLVideoElement>(
-            `video[data-overlay-video-id="${ov.id}"]`
-          );
-          if (domOvVid && domOvVid.videoWidth > 0) {
-            liveOverlayVideos.push({
-              el: domOvVid,
-              prevLoop: domOvVid.loop,
-              prevMuted: domOvVid.muted,
-              wasPaused: domOvVid.paused
-            });
-            domOvVid.loop = true;
-            overlayMediaMap.set(ov.id, domOvVid);
-            playbackVideos.push(domOvVid);
-          } else {
-            const ovVid = await loadVideoElement(ov.src, true);
-            if (ovVid) {
-              ovVid.loop = true;
-              ovVid.style.cssText =
-                'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0.01;pointer-events:none;';
-              document.body.appendChild(ovVid);
-              mountedTempVideos.push(ovVid);
-              createdVideosToCleanup.push(ovVid);
-              playbackVideos.push(ovVid);
-              overlayMediaMap.set(ov.id, ovVid);
-            }
-          }
-        } else {
-          const ovImg = await loadImageElement(ov.src);
-          if (ovImg) overlayMediaMap.set(ov.id, ovImg);
-        }
-      }
-
-      const primaryVid =
-        mainMedia instanceof HTMLVideoElement
-          ? mainMedia
-          : playbackVideos.length > 0
-            ? playbackVideos[0]
-            : null;
-      const rawDur = primaryVid?.duration;
-      const durationSec =
-        rawDur && Number.isFinite(rawDur) && rawDur > 0.4 ? Math.min(30, Math.max(3, rawDur)) : 5;
-
-      paintSlideToCanvas(ctx, activeSlide, mainMedia, overlayMediaMap);
-
-      const stream = canvas.captureStream(30);
-      if (mainMedia instanceof HTMLVideoElement && !activeSlide.videoMuted) {
-        try {
-          const vidAny = mainMedia as HTMLVideoElement & {
-            captureStream?: () => MediaStream;
-            mozCaptureStream?: () => MediaStream;
-          };
-          const audioSrcStream = vidAny.captureStream?.() || vidAny.mozCaptureStream?.();
-          if (audioSrcStream) {
-            audioSrcStream.getAudioTracks().forEach((track) => stream.addTrack(track));
-          }
-        } catch {
-          // Audio track capture not supported on this browser; export video silently
-        }
-      }
-
-      const hasAudioTrack = stream.getAudioTracks().length > 0;
-      const mimeCandidates = hasAudioTrack
-        ? [
-          'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
-          'video/mp4',
-          'video/mp4;codecs=avc1.42E01E',
-          'video/webm;codecs=vp9,opus',
-          'video/webm'
-        ]
-        : ['video/mp4', 'video/mp4;codecs=avc1.42E01E', 'video/webm;codecs=vp9', 'video/webm'];
-      const chosenMime =
-        typeof MediaRecorder.isTypeSupported === 'function'
-          ? mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || ''
-          : '';
-      const chunks: BlobPart[] = [];
-      let recorder: MediaRecorder;
-      try {
-        recorder = new MediaRecorder(stream, {
-          ...(chosenMime ? { mimeType: chosenMime } : {}),
-          videoBitsPerSecond: 8_000_000
-        });
-      } catch {
-        recorder = new MediaRecorder(stream);
-      }
-
-      recorder.ondataavailable = (ev) => {
-        if (ev.data && ev.data.size > 0) chunks.push(ev.data);
-      };
-
-      const finishPromise = new Promise<Blob>((resolve) => {
-        recorder.onstop = () => {
-          const actualType = recorder.mimeType || chosenMime || 'video/mp4';
-          resolve(new Blob(chunks, { type: actualType }));
-        };
-      });
-
-      for (const v of playbackVideos) {
-        v.currentTime = 0;
-        try {
-          await v.play();
-        } catch {
-          v.muted = true;
-          await v.play().catch(() => { });
-        }
-      }
-
-      recorder.start(250);
-      const startTime = performance.now();
-      let stopped = false;
-      let rafId = 0;
-
-      const finishRecording = () => {
-        if (stopped) return;
-        stopped = true;
-        cancelAnimationFrame(rafId);
-        stopVideoExportRef.current = null;
-        if (recorder.state !== 'inactive') {
-          try {
-            recorder.requestData();
-          } catch {
-            // Ignore if requestData is unavailable in this browser
-          }
-          recorder.stop();
-        }
-      };
-
-      stopVideoExportRef.current = finishRecording;
-
-      const videoTrack = stream.getVideoTracks()[0] as
-        | (MediaStreamTrack & { requestFrame?: () => void })
-        | undefined;
-
-      const tick = () => {
-        if (stopped) return;
-        paintSlideToCanvas(ctx, activeSlide, mainMedia, overlayMediaMap);
-        try {
-          videoTrack?.requestFrame?.();
-        } catch {
-          // Ignore if requestFrame is unavailable
-        }
-        const elapsed = (performance.now() - startTime) / 1000;
-        setVideoExportProgress(Math.min(99, Math.round((elapsed / durationSec) * 100)));
-        if (elapsed >= durationSec || (mainMedia instanceof HTMLVideoElement && mainMedia.ended)) {
-          finishRecording();
-          return;
-        }
-        rafId = requestAnimationFrame(tick);
-      };
-      rafId = requestAnimationFrame(tick);
-
-      const blob = await finishPromise;
-      if (!blob || blob.size === 0) {
-        alert(
-          'Could not capture video frames on this browser. Try tapping "⏹️ Save Clip Now" or updating iOS/Safari.'
-        );
-        return;
-      }
-
-      setVideoExportProgress(100);
-      const actualMime = (blob.type || recorder.mimeType || chosenMime || 'video/mp4').split(';')[0];
-      const ext = actualMime.includes('mp4') ? 'mp4' : 'webm';
-      const baseSlug = (
-        contentMode === 'puppies' || contentMode === 'studs'
-          ? selectedDog?.name || 'card'
-          : activeTopicItem?.id || 'okcfrenchies'
-      )
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-');
-      const fileName = `okcfrenchies-${baseSlug}-${ratio}-reel.${ext}`;
-      const file = new File([blob], fileName, { type: actualMime });
-      const url = URL.createObjectURL(blob);
-
-      setReadyVideoExport((prev) => {
-        if (prev?.url) URL.revokeObjectURL(prev.url);
-        return { file, url, fileName, ext };
-      });
-
-      if (
-        preferShare &&
-        typeof navigator.share === 'function' &&
-        navigator.canShare &&
-        navigator.canShare({ files: [file] })
-      ) {
-        try {
-          await navigator.share({
-            files: [file],
-            title: 'OKC Frenchies Video'
-          });
-          return;
-        } catch (err: any) {
-          if (err?.name === 'AbortError') {
-            return;
-          }
-          // If iOS user-gesture activation expired during async recording (NotAllowedError),
-          // readyVideoExport shows the 1-tap "Save to Camera Roll" banner synchronously on next tap.
-        }
-      } else if (!preferShare && typeof window !== 'undefined' && window.innerWidth >= 640) {
-        const a = document.createElement('a');
-        a.download = fileName;
-        a.href = url;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-      }
-    } finally {
-      stopVideoExportRef.current = null;
-      mountedTempVideos.forEach((v) => v.remove());
-      createdVideosToCleanup.forEach((v) => {
-        v.pause();
-        v.removeAttribute('src');
-        v.load();
-      });
-      liveOverlayVideos.forEach(({ el, prevLoop, prevMuted, wasPaused }) => {
-        el.loop = prevLoop;
-        el.muted = prevMuted;
-        if (!wasPaused) el.play().catch(() => { });
-      });
-      if (stageVid) {
-        stageVid.loop = prevStageLoop;
-        stageVid.muted = prevStageMuted;
-        if (wasStagePlaying) {
-          stageVid.play().catch(() => { });
-        } else {
-          stageVid.pause();
-        }
-      }
-      canvas.remove();
-      setVideoExporting(false);
-      setVideoExportProgress(0);
-    }
   };
 
   const handleExportSlides = async (exportAll: boolean, preferShare: boolean) => {
@@ -18262,7 +18001,7 @@ const SocialStudio: React.FC = () => {
   }, []);
   const hasActiveVideo = Boolean(
     (geom.hasPhoto && activeSlide.videoSrc) ||
-    (activeSlide.photoOverlays || []).some((o) => o.visible && o.mediaType === 'video')
+    (activeSlide.photoOverlays || []).some((o) => o.visible !== false && o.mediaType === 'video')
   );
   const previewScale =
     geom.hasPhoto && imgNat.w > 0 && imgNat.h > 0
@@ -21688,6 +21427,7 @@ const SocialStudio: React.FC = () => {
                                     >
                                       {ov.mediaType === 'video' ? (
                                         <video
+                                          data-overlay-video-id={ov.id}
                                           src={ov.src}
                                           autoPlay
                                           loop
@@ -21698,7 +21438,7 @@ const SocialStudio: React.FC = () => {
                                             height: '100%',
                                             objectFit: isCutout ? 'contain' : 'cover',
                                             filter:
-                                              isCutout && ov.shadow !== false
+                                              !videoExporting && isCutout && ov.shadow !== false
                                                 ? 'drop-shadow(0 16px 26px rgba(0,0,0,0.40))'
                                                 : undefined,
                                             transform: `translate(${ov.panX || 0}px, ${ov.panY || 0}px) scale(${ov.zoom || 1})`
@@ -22371,7 +22111,7 @@ const SocialStudio: React.FC = () => {
                                     height: '100%',
                                     objectFit: isCutout ? 'contain' : 'cover',
                                     filter:
-                                      isCutout && ov.shadow !== false
+                                      !videoExporting && isCutout && ov.shadow !== false
                                         ? 'drop-shadow(0 16px 26px rgba(0,0,0,0.40))'
                                         : undefined,
                                     transform: `translate(${ov.panX || 0}px, ${ov.panY || 0}px) scale(${ov.zoom || 1})`,
