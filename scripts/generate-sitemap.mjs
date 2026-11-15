@@ -11,6 +11,7 @@ const STATIC_ROUTES = [
   '/french-bulldog-color-calculator',
   '/french-bulldog-breeding-blog',
   '/french-bulldog-breeding-protocol',
+  '/reproduction',
   '/puppy-inquiry-form'
 ];
 

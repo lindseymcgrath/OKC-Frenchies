@@ -123,6 +123,11 @@ const Navbar: React.FC = () => {
             label="Nutrition"
           />
           <NavPill
+            to="/reproduction"
+            aliases={['/breeder-lab', '/theriogenology']}
+            label="Repro Lab"
+          />
+          <NavPill
             to="/buyer-education"
             label="Buyer Guide"
           />
@@ -203,6 +208,13 @@ const Navbar: React.FC = () => {
               Nutrition Protocol
             </Link>
             <Link
+              to="/reproduction"
+              className="px-4 py-2.5 rounded-2xl bg-white border border-[#E2DDD2] text-xs font-bold text-[#2E5A44] text-center"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              🔬 Repro &amp; Whelping Lab
+            </Link>
+            <Link
               to="/buyer-education"
               className="px-4 py-2.5 rounded-2xl bg-white border border-[#E2DDD2] text-xs font-bold text-[#1C2621] text-center"
               onClick={() => setIsMenuOpen(false)}
@@ -211,7 +223,7 @@ const Navbar: React.FC = () => {
             </Link>
             <Link
               to="/french-bulldog-breeding-blog"
-              className="col-span-2 px-4 py-2.5 rounded-2xl bg-white border border-[#E2DDD2] text-xs font-bold text-[#1C2621] text-center"
+              className="px-4 py-2.5 rounded-2xl bg-white border border-[#E2DDD2] text-xs font-bold text-[#1C2621] text-center"
               onClick={() => setIsMenuOpen(false)}
             >
               Journal &amp; Articles

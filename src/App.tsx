@@ -31,6 +31,7 @@ import KennelKingDataDeletion from './pages/KennelKingDataDeletion';
 import Application from './pages/Application';
 import BuyerEducation from './pages/BuyerEducation';
 import SocialStudio from './pages/SocialStudio';
+import ReproductionLab from './pages/ReproductionLab';
 
 const AppShell: React.FC = () => {
   const location = useLocation();
@@ -67,6 +68,9 @@ const AppShell: React.FC = () => {
           <Route path="/french-bulldog-breeding-blog" element={<Blog />} />
           <Route path="/french-bulldog-coat-color-genetics" element={<Genetics />} />
           <Route path="/french-bulldog-breeding-protocol" element={<Protocol />} />
+          <Route path="/reproduction" element={<ReproductionLab />} />
+          <Route path="/breeder-lab" element={<ReproductionLab />} />
+          <Route path="/theriogenology" element={<ReproductionLab />} />
           <Route path="/buyer-education" element={<BuyerEducation />} />
           <Route path="/application" element={<Application />} />
           <Route path="/puppy-inquiry-form" element={<Inquiry />} />

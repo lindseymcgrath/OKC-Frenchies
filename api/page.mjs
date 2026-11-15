@@ -135,6 +135,24 @@ const ROUTE_META = {
     image: `https://okcfrenchies.com/og/protocol.jpg?${OG_VER}`,
     canonical: 'https://okcfrenchies.com/french-bulldog-breeding-protocol'
   },
+  '/reproduction': {
+    title: SEO_DATA.Reproduction.title,
+    description: SEO_DATA.Reproduction.description,
+    image: `https://okcfrenchies.com/og/protocol.jpg?${OG_VER}`,
+    canonical: 'https://okcfrenchies.com/reproduction'
+  },
+  '/breeder-lab': {
+    title: SEO_DATA.Reproduction.title,
+    description: SEO_DATA.Reproduction.description,
+    image: `https://okcfrenchies.com/og/protocol.jpg?${OG_VER}`,
+    canonical: 'https://okcfrenchies.com/reproduction'
+  },
+  '/theriogenology': {
+    title: SEO_DATA.Reproduction.title,
+    description: SEO_DATA.Reproduction.description,
+    image: `https://okcfrenchies.com/og/protocol.jpg?${OG_VER}`,
+    canonical: 'https://okcfrenchies.com/reproduction'
+  },
   '/buyer-education': {
     title: SEO_DATA.BuyerEducation.title,
     description: SEO_DATA.BuyerEducation.description,

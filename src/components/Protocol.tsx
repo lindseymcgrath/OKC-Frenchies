@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { PRODUCTS } from '../constants';
 import { Product } from '../types';
 import { FlaskConical, ShoppingBag, X, CheckCircle2, Disc, Calculator, Sun, Utensils, ArrowRight, Activity, ShieldPlus, ExternalLink } from 'lucide-react';
@@ -417,6 +417,28 @@ const Protocol: React.FC = () => {
               </a>
             ))}
           </div>
+        </div>
+
+        {/* Interactive Reproduction & Progesterone Lab Callout */}
+        <div className="mt-10 rounded-3xl bg-[#EFECE4] border border-[#E2DDD2] p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div>
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#2E5A44]">
+              <FlaskConical size={14} /> OKC Frenchies · Theriogenology Workspace
+            </span>
+            <h4 className="font-display font-bold text-2xl text-[#1C2621] mt-1">
+              Need Progesterone Timing, Fetal BPM &amp; Whelping Calculators?
+            </h4>
+            <p className="text-sm text-[#5C6B63] mt-1 max-w-2xl">
+              Use our interactive Reproduction &amp; Whelping Lab for reverse P4 charts, ovulation
+              timing, labor triage, and stage-matched Raw &amp; Paw stacks.
+            </p>
+          </div>
+          <Link
+            to="/reproduction"
+            className="shrink-0 inline-flex items-center gap-2 rounded-full bg-[#2E5A44] hover:bg-[#234735] text-white px-6 py-3 text-xs font-bold uppercase tracking-wider transition shadow-xs"
+          >
+            Open Repro Lab <ArrowRight size={14} />
+          </Link>
         </div>
       </div>
 
