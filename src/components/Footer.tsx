@@ -86,6 +86,11 @@ const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
+                <Link to="/scam-prevention-checklist" className="hover:text-[#D46A4E] transition-colors">
+                  Scam Prevention Checklist
+                </Link>
+              </li>
+              <li>
                 <Link to="/french-bulldog-breeding-blog" className="hover:text-[#D46A4E] transition-colors">
                   The Sunlit Journal
                 </Link>

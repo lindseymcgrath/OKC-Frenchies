@@ -85,6 +85,7 @@ const AppShell: React.FC = () => {
             <Route path="/breeder-lab" element={<ReproductionLab />} />
             <Route path="/theriogenology" element={<ReproductionLab />} />
             <Route path="/buyer-education" element={<BuyerEducation />} />
+            <Route path="/scam-prevention-checklist" element={<BuyerEducation initialSection="scam-prevention" />} />
             <Route path="/french-bulldog-vs-mini-english-bulldog" element={<BreedComparison />} />
             <Route path="/english-bulldog-vs-french-bulldog" element={<BreedComparison />} />
             <Route path="/flight-nanny-delivery" element={<DeliveryAreas />} />

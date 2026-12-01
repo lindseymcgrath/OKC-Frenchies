@@ -1,7 +1,8 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import {
   ShieldCheck,
+  ShieldAlert,
   Stethoscope,
   Beef,
   CheckCircle2,
@@ -11,20 +12,148 @@ import {
   ClipboardList,
   Video,
   ScrollText,
-  Home
+  Home,
+  Printer,
+  RotateCcw,
+  Check,
+  Plane,
+  BookOpen
 } from 'lucide-react';
 import SEO from '../components/SEO';
 import seoData from '../data/seo.json';
 
-const BuyerEducation: React.FC = () => {
+interface BuyerEducationProps {
+  initialSection?: string;
+}
+
+interface ScamCheckItem {
+  id: string;
+  title: string;
+  detail: string;
+  tag: string;
+}
+
+const SCAM_CHECKLIST_ITEMS: ScamCheckItem[] = [
+  {
+    id: 'facetime',
+    tag: 'Step 1 • Most Important',
+    title: 'Complete a Live FaceTime / Video Call With the Puppy',
+    detail:
+      'Ask to see the exact French Bulldog or Mini English Bulldog puppy moving live on video in real time—never just pre-recorded clips—with the breeder saying your name and today’s date.'
+  },
+  {
+    id: 'dam-environment',
+    tag: 'Step 2 • Provenance',
+    title: 'Verify the Dam, Littermates & Real Home Environment',
+    detail:
+      'Confirm the puppy is raised indoors alongside its dam (such as Momma Poppi) and littermates rather than cropped studio photos with mismatched backgrounds or flooring.'
+  },
+  {
+    id: 'realistic-pricing',
+    tag: 'Step 3 • Price Reality',
+    title: 'Confirm Pricing Matches Real Health-Tested Breeding Costs',
+    detail:
+      'Walk away immediately from $600–$1,000 ads for Fluffy Frenchies or Lilac Tri Mini English Bulldogs. Legitimate 6-panel tested, C-section whelped litters start around $3,000–$5,000+.'
+  },
+  {
+    id: 'dna-health',
+    tag: 'Step 4 • Genetics & Vet',
+    title: 'Review 6-Panel DNA Health Testing & Vet Care Records',
+    detail:
+      'Verify parent genetic clearances (CMR1, DM, HUU, JHC, Cystinuria, CDDY/IVDD awareness) plus age-appropriate vaccinations, deworming dates, and veterinary wellness exam documentation.'
+  },
+  {
+    id: 'no-cargo',
+    tag: 'Step 5 • Safe Travel',
+    title: 'Confirm Zero Cargo Shipping & Zero Fake "Climate Crate" Fees',
+    detail:
+      'Brachycephalic French & Mini English Bulldogs must NEVER fly in cargo. Classic scammers demand sudden wire transfers for fake airport insurance or thermal crates—insist on local pickup or an in-cabin Flight Nanny.'
+  },
+  {
+    id: 'identity-match',
+    tag: 'Step 6 • Digital Footprint',
+    title: 'Cross-Check Phone Number, Website & Social History',
+    detail:
+      'Verify that the breeder’s direct phone (405.300.8482), official website (okcfrenchies.com), and Instagram (@okcfrenchies) all match consistently and show real past litters and placed alumni.'
+  },
+  {
+    id: 'written-contract',
+    tag: 'Step 7 • Paperwork',
+    title: 'Read the Written Health Guarantee & Contract Before Paying',
+    detail:
+      'Never send a reservation deposit before reading the written purchase contract, congenital health guarantee terms, and lifetime return-to-breeder policy.'
+  },
+  {
+    id: 'no-pressure',
+    tag: 'Step 8 • Payment Safety',
+    title: 'Reject Gift Cards, Crypto Demands & Artificial Countdowns',
+    detail:
+      'Walk away from gift cards, crypto-only demands, constantly changing recipient names, or high-pressure "wire in 10 minutes or lose the puppy" countdown scripts.'
+  }
+];
+
+const QUICK_JUMP_LINKS = [
+  { id: 'reality-check', label: 'Reality Check' },
+  { id: 'mini-english-guide', label: 'Mini English vs. Frenchie' },
+  { id: 'scam-prevention', label: 'Scam Prevention Checklist' },
+  { id: 'cost-of-excellence', label: 'Cost & 6-Panel Testing' },
+  { id: 'raw-advantage', label: 'Raw Diet & Plasma' },
+  { id: 'roadmap', label: 'Application Roadmap' }
+];
+
+const BuyerEducation: React.FC<BuyerEducationProps> = ({ initialSection }) => {
+  const location = useLocation();
+  const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    const hashId = location.hash ? location.hash.replace('#', '') : '';
+    const targetId = hashId || initialSection;
+    if (!targetId) return;
+
+    const timer = window.setTimeout(() => {
+      const el = document.getElementById(targetId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 90);
+
+    return () => window.clearTimeout(timer);
+  }, [location.hash, initialSection]);
+
+  const toggleItem = (id: string) => {
+    setCheckedItems((prev) => ({
+      ...prev,
+      [id]: !prev[id]
+    }));
+  };
+
+  const resetChecklist = () => {
+    setCheckedItems({});
+  };
+
+  const verifiedCount = SCAM_CHECKLIST_ITEMS.filter((item) => Boolean(checkedItems[item.id])).length;
+  const allVerified = verifiedCount === SCAM_CHECKLIST_ITEMS.length;
+  const isChecklistRoute =
+    initialSection === 'scam-prevention' || location.pathname === '/scam-prevention-checklist';
+
+  const pageTitle = isChecklistRoute
+    ? 'French & Mini English Bulldog Puppy Scam Prevention Checklist | OKC Frenchies'
+    : seoData.BuyerEducation.title;
+  const pageDescription = isChecklistRoute
+    ? 'Interactive 8-point puppy scam prevention checklist for French Bulldog and Mini English Bulldog buyers: live FaceTime proof-of-life, 6-panel DNA checks, pricing reality, and safe in-cabin Flight Nanny rules.'
+    : seoData.BuyerEducation.description;
+  const pageUrl = isChecklistRoute
+    ? 'https://okcfrenchies.com/scam-prevention-checklist'
+    : 'https://okcfrenchies.com/buyer-education';
+
   return (
     <section className="py-14 bg-[#F6F4EE] text-[#1C2621] relative overflow-hidden min-h-screen">
       <div className="max-w-5xl mx-auto px-6 relative z-10">
         <SEO
-          title={seoData.BuyerEducation.title}
-          description={seoData.BuyerEducation.description}
+          title={pageTitle}
+          description={pageDescription}
           image="https://okcfrenchies.com/og/buyer-education.jpg"
-          url="https://okcfrenchies.com/buyer-education"
+          url={pageUrl}
           schema={{
             '@context': 'https://schema.org',
             '@type': 'BreadcrumbList',
@@ -40,22 +169,55 @@ const BuyerEducation: React.FC = () => {
                 position: 2,
                 name: 'Buyer Education',
                 item: 'https://okcfrenchies.com/buyer-education'
-              }
+              },
+              ...(isChecklistRoute
+                ? [
+                    {
+                      '@type': 'ListItem',
+                      position: 3,
+                      name: 'Scam Prevention Checklist',
+                      item: 'https://okcfrenchies.com/scam-prevention-checklist'
+                    }
+                  ]
+                : [])
             ]
           }}
         />
 
         {/* Header */}
-        <div className="text-center mb-16">
+        <div className="text-center mb-12 print:mb-6">
           <span className="inline-block bg-[#E3EFE8] text-[#2E5A44] font-sans font-bold text-xs px-4 py-1.5 rounded-full mb-4">
-            🌿 The OKC Standard • Prepared Homes First
+            🌿 The OKC Standard • French &amp; Mini English Bulldogs
           </span>
           <h1 className="font-display font-bold text-4xl md:text-6xl text-[#1C2621] mb-4 tracking-tight">
             Buyer Education &amp; <em className="italic font-semibold text-[#D46A4E]">Quality</em> Standards
           </h1>
           <p className="font-sans text-[#5C6B63] text-base md:text-lg leading-relaxed max-w-2xl mx-auto">
-            We care more about our dogs' futures than a quick sale. Buying from OKC Frenchies is a partnership built for educated, prepared families.
+            Whether you’re welcoming a bat-eared French Bulldog or a compact Mini English Bulldog, buying from OKC Frenchies is a lifelong partnership built for educated, prepared families.
           </p>
+
+          {/* Quick-Jump Section Pills */}
+          <div className="mt-7 flex flex-wrap justify-center gap-2 print:hidden">
+            {QUICK_JUMP_LINKS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  const el = document.getElementById(item.id);
+                  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+                className={`px-4 py-2 rounded-full font-sans text-xs font-bold border transition-all cursor-pointer ${
+                  item.id === 'scam-prevention'
+                    ? 'bg-[#B84A39]/10 text-[#B84A39] border-[#B84A39]/30 hover:bg-[#B84A39] hover:text-white'
+                    : item.id === 'mini-english-guide'
+                    ? 'bg-[#E3EFE8] text-[#2E5A44] border-[#2E5A44]/25 hover:bg-[#2E5A44] hover:text-white'
+                    : 'bg-white text-[#1C2621] border-[#DCD6C8] hover:border-[#2E5A44] hover:text-[#2E5A44]'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* The Reality Check */}
@@ -65,38 +227,294 @@ const BuyerEducation: React.FC = () => {
               <AlertTriangle size={24} />
             </div>
             <h2 className="font-display font-bold text-3xl text-[#1C2621]">
-              The Reality Check: Is a Frenchie Right for You?
+              The Reality Check: Is a French Bulldog or Mini English Bulldog Right for You?
             </h2>
           </div>
 
           <div className="bg-white border border-[#EAE5D9] p-7 md:p-10 rounded-3xl shadow-xs">
             <p className="font-sans text-[#1C2621] text-base md:text-lg leading-relaxed mb-6">
-              French Bulldogs are not just pets; they are <strong>"lifestyle dogs."</strong> They require a commitment that goes far beyond standard dog ownership. Before joining the OKC Frenchies family, you must understand their unique needs.
+              Both <strong>French Bulldogs</strong> and <strong>Mini English Bulldogs</strong> are <strong>"lifestyle dogs"</strong> that thrive indoors alongside their people. Before joining the OKC Frenchies family, make sure your routine fits their structure and daily needs.
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
               <div className="bg-[#F6F4EE] p-6 rounded-2xl border border-[#EAE5D9]">
                 <h3 className="font-sans text-[#D46A4E] text-xs font-bold uppercase tracking-wider mb-2 flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#D46A4E]" /> Heat Sensitivity
+                  <span className="w-2 h-2 rounded-full bg-[#D46A4E]" /> Strict Indoor Heat Safety
                 </h3>
                 <p className="text-[#5C6B63] text-sm leading-relaxed">
-                  Due to their brachycephalic (flat-faced) anatomy, Frenchies cannot regulate their body temperature efficiently. They are strictly indoor dogs and can quickly succumb to heatstroke in warm weather. Air conditioning is mandatory, not optional.
+                  Due to their brachycephalic (flat-faced) anatomy, neither Frenchies nor Mini English Bulldogs tolerate high Oklahoma humidity or midday heat. Reliable home A/C, short morning/evening potty breaks, and a padded chest harness are mandatory.
                 </p>
               </div>
               <div className="bg-[#F6F4EE] p-6 rounded-2xl border border-[#EAE5D9]">
                 <h3 className="font-sans text-[#D46A4E] text-xs font-bold uppercase tracking-wider mb-2 flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#D46A4E]" /> Stubborn Brilliance
+                  <span className="w-2 h-2 rounded-full bg-[#D46A4E]" /> Stubborn, Comedic Brilliance
                 </h3>
                 <p className="text-[#5C6B63] text-sm leading-relaxed">
-                  They are incredibly intelligent but notoriously stubborn. Training requires patience, consistency, and positive reinforcement. Setting clear rules early builds a well-adjusted, confident dog.
+                  Both breeds are charming, people-obsessed, and famously opinionated. Early crate training, consistent boundaries, and positive reinforcement turn their strong personalities into confident, well-mannered house companions.
                 </p>
               </div>
-              <div className="md:col-span-2 bg-[#F6F4EE] p-6 rounded-2xl border border-[#EAE5D9]">
+              <div className="bg-[#F6F4EE] p-6 rounded-2xl border border-[#EAE5D9]">
                 <h3 className="font-sans text-[#2E5A44] text-xs font-bold uppercase tracking-wider mb-2 flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-[#2E5A44]" /> Constant Companionship
                 </h3>
                 <p className="text-[#5C6B63] text-sm leading-relaxed">
-                  These dogs thrive on human connection and can suffer from separation anxiety if left alone for long periods. If you work 12-hour shifts away from home without a pet sitter or doggy daycare, a French Bulldog is not the right fit.
+                  Frenchies and Mini English Bulldogs bond deeply to family routines and do poorly left isolated outside or alone for 10–12 hours every day. They belong on your couch, at your feet, and in the middle of family life.
                 </p>
+              </div>
+              <div className="bg-[#F6F4EE] p-6 rounded-2xl border border-[#EAE5D9]">
+                <h3 className="font-sans text-[#2E5A44] text-xs font-bold uppercase tracking-wider mb-2 flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-[#2E5A44]" /> Wrinkle, Nose Rope &amp; Tail Pocket Care
+                </h3>
+                <p className="text-[#5C6B63] text-sm leading-relaxed">
+                  Mini English Bulldogs and Big Rope Frenchies have plush facial folds that need quick daily drying after water bowls plus gentle weekly wipes. See our{' '}
+                  <Link
+                    to="/french-bulldog-breeding-blog/bulldog-wrinkle-skin-fold-tail-pocket-care"
+                    className="font-bold text-[#2E5A44] underline hover:text-[#D46A4E]"
+                  >
+                    Wrinkle &amp; Tail Pocket Care Guide
+                  </Link>
+                  .
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Mini English Bulldog vs. French Bulldog Buyer Guide */}
+        <div className="mb-16 scroll-mt-24" id="mini-english-guide">
+          <div className="flex items-center gap-3 mb-6 pb-3 border-b border-[#DCD6C8]">
+            <div className="p-2.5 bg-[#E3EFE8] rounded-2xl text-[#2E5A44]">
+              <BookOpen size={24} />
+            </div>
+            <h2 className="font-display font-bold text-3xl text-[#1C2621]">
+              Choosing Your Breed: Mini English Bulldog vs. French Bulldog
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Mini English Bulldog Card */}
+            <div className="bg-white border border-[#EAE5D9] rounded-3xl p-7 shadow-xs flex flex-col">
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <span className="bg-[#E3EFE8] text-[#2E5A44] font-sans font-extrabold text-xs uppercase tracking-wider px-3 py-1 rounded-full">
+                  Mini English Bulldog
+                </span>
+                <span className="font-sans font-bold text-xs text-[#5C6B63]">~25–40 lbs Adult</span>
+              </div>
+              <h3 className="font-display font-bold text-2xl text-[#1C2621] mb-3">
+                Heavy Bone, Plush Wrinkles &amp; Mellow Charm
+              </h3>
+              <p className="font-sans text-sm text-[#5C6B63] leading-relaxed mb-4">
+                Mini English Bulldogs deliver the iconic wide head, thick paws, rose ears, and stacked, heavy-boned silhouette of an English Bulldog in a cleaner, more manageable ~25–40 lb house size (versus 55–65+ lbs for standard English Bulldogs).
+              </p>
+              <ul className="space-y-2.5 text-sm text-[#5C6B63] mb-6">
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 size={16} className="text-[#2E5A44] shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-[#1C2621]">Temperament:</strong> Calm, goofy couch-potato energy—gentle with children, respectful of seniors, and happy with light neighborhood walks.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 size={16} className="text-[#2E5A44] shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-[#1C2621]">Joint &amp; Fold Prep:</strong> Use low sofa/bed ramps while heavy growth plates close, keep a microfiber towel near water bowls to dab chin folds dry, and prioritize raw anti-inflammatory feeding.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 size={16} className="text-[#2E5A44] shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-[#1C2621]">Signature OKC Coats:</strong> Rare Lilac Tri, Chocolate Tri, Chocolate Tri Merle &amp; Lilac Tri Merle from Momma Poppi × Cafecito lines.
+                  </span>
+                </li>
+              </ul>
+              <div className="mt-auto pt-4 border-t border-[#F0ECE1] flex flex-wrap gap-3">
+                <Link
+                  to="/mini-english-bulldog-puppies-for-sale"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2E5A44] hover:bg-[#234735] text-white font-sans font-bold text-xs transition-colors"
+                >
+                  View Mini English Puppies <ArrowRight size={14} />
+                </Link>
+                <Link
+                  to="/french-bulldog-breeding-blog/mini-english-bulldog-complete-breed-guide"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#F6F4EE] hover:bg-[#E3EFE8] text-[#1C2621] font-sans font-bold text-xs transition-colors"
+                >
+                  Read Full Mini English Guide
+                </Link>
+              </div>
+            </div>
+
+            {/* French Bulldog Card */}
+            <div className="bg-white border border-[#EAE5D9] rounded-3xl p-7 shadow-xs flex flex-col">
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <span className="bg-[#FADADD]/70 text-[#B84A39] font-sans font-extrabold text-xs uppercase tracking-wider px-3 py-1 rounded-full">
+                  French Bulldog
+                </span>
+                <span className="font-sans font-bold text-xs text-[#5C6B63]">~18–28 lbs Adult</span>
+              </div>
+              <h3 className="font-display font-bold text-2xl text-[#1C2621] mb-3">
+                Bat Ears, Pocket Shadow &amp; Rare Exotic Genetics
+              </h3>
+              <p className="font-sans text-sm text-[#5C6B63] leading-relaxed mb-4">
+                French Bulldogs are compact, expressive velcro companions known for their signature bat ears, playful bursts of zoomie energy, and easy portability for condo living, errands, or in-cabin airline travel.
+              </p>
+              <ul className="space-y-2.5 text-sm text-[#5C6B63] mb-6">
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 size={16} className="text-[#D46A4E] shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-[#1C2621]">Temperament:</strong> Alert, affectionate shadow dogs that follow you room-to-room, adapt quickly to apartments or houses, and love interactive puzzle toys.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 size={16} className="text-[#D46A4E] shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-[#1C2621]">Travel &amp; Structure Prep:</strong> Compact enough to fit comfortably in an under-seat cabin carrier for flights; check nares width and spine health on 6-panel tested lines.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 size={16} className="text-[#D46A4E] shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-[#1C2621]">Signature OKC Coats:</strong> Visual Fluffy (l1/l4), Floodle/Furnished (RSPO2), Big Rope, Lilac &amp; Tan, Isabella, and Full Pink programs.
+                  </span>
+                </li>
+              </ul>
+              <div className="mt-auto pt-4 border-t border-[#F0ECE1] flex flex-wrap gap-3">
+                <Link
+                  to="/french-bulldog-puppies-for-sale"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#D46A4E] hover:bg-[#b8563b] text-white font-sans font-bold text-xs transition-colors"
+                >
+                  View French Bulldog Puppies <ArrowRight size={14} />
+                </Link>
+                <Link
+                  to="/french-bulldog-vs-mini-english-bulldog"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#F6F4EE] hover:bg-[#E3EFE8] text-[#1C2621] font-sans font-bold text-xs transition-colors"
+                >
+                  Side-by-Side Breed Chart
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Interactive Puppy Scam Prevention Checklist */}
+        <div className="mb-16 scroll-mt-24" id="scam-prevention">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-3 border-b border-[#DCD6C8]">
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 bg-[#FDECE8] rounded-2xl text-[#B84A39]">
+                <ShieldAlert size={24} />
+              </div>
+              <div>
+                <h2 className="font-display font-bold text-3xl text-[#1C2621]">
+                  Puppy Scam Prevention Checklist
+                </h2>
+                <p className="font-sans text-xs sm:text-sm text-[#5C6B63]">
+                  Check off all 8 steps before sending a deposit to any French Bulldog or Mini English Bulldog breeder.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 print:hidden">
+              <span
+                className={`font-sans font-extrabold text-xs px-3.5 py-2 rounded-full border ${
+                  allVerified
+                    ? 'bg-[#2E5A44] text-white border-[#2E5A44]'
+                    : 'bg-white text-[#1C2621] border-[#DCD6C8]'
+                }`}
+              >
+                {allVerified
+                  ? '✓ 8 / 8 Verified — Safe to Reserve'
+                  : `${verifiedCount} / ${SCAM_CHECKLIST_ITEMS.length} Verified`}
+              </span>
+              {verifiedCount > 0 && (
+                <button
+                  type="button"
+                  onClick={resetChecklist}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-[#DCD6C8] hover:border-[#B84A39] text-[#5C6B63] hover:text-[#B84A39] font-sans font-bold text-xs cursor-pointer transition-colors"
+                >
+                  <RotateCcw size={13} /> Reset
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-[#DCD6C8] hover:border-[#2E5A44] text-[#1C2621] font-sans font-bold text-xs cursor-pointer transition-colors"
+              >
+                <Printer size={13} /> Print Checklist
+              </button>
+            </div>
+          </div>
+
+          <div className="bg-white border border-[#EAE5D9] rounded-3xl p-6 md:p-8 shadow-xs">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {SCAM_CHECKLIST_ITEMS.map((item) => {
+                const isChecked = Boolean(checkedItems[item.id]);
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => toggleItem(item.id)}
+                    aria-pressed={isChecked}
+                    className={`text-left p-5 rounded-2xl border transition-all flex items-start gap-3.5 cursor-pointer ${
+                      isChecked
+                        ? 'bg-[#E3EFE8]/60 border-[#2E5A44] shadow-xs'
+                        : 'bg-[#F6F4EE]/75 border-[#EAE5D9] hover:border-[#2E5A44]/50 hover:bg-white'
+                    }`}
+                  >
+                    <span
+                      className={`mt-0.5 w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition-colors ${
+                        isChecked
+                          ? 'bg-[#2E5A44] border-[#2E5A44] text-white'
+                          : 'bg-white border-[#C8C0AE] text-transparent'
+                      }`}
+                    >
+                      <Check size={14} strokeWidth={3} />
+                    </span>
+                    <div>
+                      <span
+                        className={`block font-sans text-[10px] font-extrabold uppercase tracking-wider mb-1 ${
+                          isChecked ? 'text-[#2E5A44]' : 'text-[#B84A39]'
+                        }`}
+                      >
+                        {item.tag}
+                      </span>
+                      <h3 className="font-display font-bold text-lg text-[#1C2621] leading-snug mb-1">
+                        {item.title}
+                      </h3>
+                      <p className="font-sans text-xs sm:text-[13px] text-[#5C6B63] leading-relaxed">
+                        {item.detail}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Instant Red Flags Banner & Actions */}
+            <div className="mt-6 bg-[#1C2621] text-[#F6F4EE] rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+              <div>
+                <span className="inline-block bg-[#F4D37E] text-[#1C2621] font-sans font-extrabold text-[11px] uppercase tracking-wider px-3 py-0.5 rounded-full mb-2">
+                  Verify With OKC Frenchies First
+                </span>
+                <p className="font-sans text-sm text-[#DCE5DF] leading-relaxed max-w-2xl">
+                  Real breeders welcome live video calls. Before sending a deposit anywhere, ask to see your exact puppy live in our Oklahoma City nursery on FaceTime with Lindsey or Eric.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2.5 shrink-0 print:hidden">
+                <Link
+                  to="/puppy-inquiry-form"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#F4D37E] hover:bg-[#e6c366] text-[#1C2621] font-sans font-extrabold text-xs transition-colors"
+                >
+                  <Video size={15} /> Book Live FaceTime
+                </Link>
+                <Link
+                  to="/flight-nanny-delivery"
+                  className="inline-flex items-center gap-2 px-4 py-3 rounded-full bg-white/10 hover:bg-white/20 text-white font-sans font-bold text-xs transition-colors"
+                >
+                  <Plane size={14} /> Flight Nanny Guide
+                </Link>
+                <Link
+                  to="/french-bulldog-breeding-blog/how-to-avoid-french-bulldog-english-bulldog-puppy-scams"
+                  className="inline-flex items-center gap-2 px-4 py-3 rounded-full bg-white/10 hover:bg-white/20 text-white font-sans font-bold text-xs transition-colors"
+                >
+                  Full Anti-Scam Guide
+                </Link>
               </div>
             </div>
           </div>
@@ -114,25 +532,25 @@ const BuyerEducation: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
             <div className="md:col-span-7 bg-white border border-[#EAE5D9] p-7 md:p-8 rounded-3xl shadow-xs">
               <p className="font-sans text-[#1C2621] text-base leading-relaxed mb-6">
-                A well-bred French Bulldog commands a premium investment for very specific reasons. Bargain hunting in this breed often leads to devastating veterinary bills and heartbreak. We spare no expense in our foundational dogs.
+                A well-bred French Bulldog or Mini English Bulldog commands a real investment for concrete veterinary reasons. Bargain hunting in brachycephalic breeds routinely ends in expensive airway, allergy, or orthopedic surgery bills.
               </p>
               <ul className="space-y-4 font-sans text-sm text-[#5C6B63]">
                 <li className="flex items-start gap-3">
                   <CheckCircle2 size={18} className="text-[#2E5A44] shrink-0 mt-0.5" />
                   <span>
-                    <strong className="text-[#1C2621]">6-Panel Health Testing:</strong> Every breeding dog undergoes comprehensive 6-panel genetic health testing via Animal Genetics, ensuring they are clear of hereditary diseases before reproducing.
+                    <strong className="text-[#1C2621]">6-Panel Health Testing:</strong> Every breeding dog undergoes comprehensive genetic health testing ensuring pairings protect puppies from hereditary disease.
                   </span>
                 </li>
                 <li className="flex items-start gap-3">
                   <CheckCircle2 size={18} className="text-[#2E5A44] shrink-0 mt-0.5" />
                   <span>
-                    <strong className="text-[#1C2621]">Specialized Reproductive Care:</strong> Every litter involves artificial insemination (AI), intensive progesterone tracking, ultrasounds, and a scheduled C-Section by a reproductive specialist.
+                    <strong className="text-[#1C2621]">Specialized Reproductive Care:</strong> Every litter involves precision progesterone ovulation timing, artificial insemination, ultrasounds, and scheduled veterinary C-section delivery.
                   </span>
                 </li>
                 <li className="flex items-start gap-3">
                   <CheckCircle2 size={18} className="text-[#2E5A44] shrink-0 mt-0.5" />
                   <span>
-                    <strong className="text-[#1C2621]">24/7 Neonatal Care:</strong> For the first 3–4 weeks of life, puppies require around-the-clock monitoring, bottle feeding, and incubator care.
+                    <strong className="text-[#1C2621]">24/7 Neonatal Care:</strong> For the first 3–4 weeks of life, newborn Frenchies and Mini English Bulldogs require around-the-clock incubator monitoring and scheduled feedings.
                   </span>
                 </li>
               </ul>
@@ -144,7 +562,7 @@ const BuyerEducation: React.FC = () => {
               </span>
               <h3 className="font-display font-bold text-2xl mb-3">Investment Protection</h3>
               <p className="text-white/85 text-sm leading-relaxed mb-6">
-                When you invest in an OKC Frenchie, you are paying for generations of health testing, sound structure, and meticulous, scientifically backed rearing protocols.
+                When you invest in an OKC Frenchies puppy—French Bulldog or Mini English Bulldog—you are paying for documented genetic testing, open airways, sound structure, and meticulous in-home rearing.
               </p>
               <div className="h-px border-t border-dashed border-white/30 w-full mb-4" />
               <p className="text-xs uppercase tracking-wider text-[#F4D37E] font-bold">
@@ -160,33 +578,42 @@ const BuyerEducation: React.FC = () => {
             <div className="p-2.5 bg-[#FADADD] rounded-2xl text-[#D46A4E]">
               <Beef size={24} />
             </div>
-            <h2 className="font-display font-bold text-3xl text-[#1C2621]">The Raw Advantage</h2>
+            <h2 className="font-display font-bold text-3xl text-[#1C2621]">The Raw &amp; Bovine Plasma Advantage</h2>
           </div>
 
           <div className="bg-white border border-[#EAE5D9] p-7 md:p-10 rounded-3xl shadow-xs">
             <p className="font-sans text-[#1C2621] text-base md:text-lg leading-relaxed mb-6">
-              We are fundamentally opposed to feeding highly processed, filler-stuffed kibble. Our commitment to biologically appropriate raw feeding is our <strong>secret weapon</strong> against the ailments that plague this breed.
+              Both our French Bulldogs and Mini English Bulldogs are weaned onto biologically appropriate raw nutrition paired with{' '}
+              <a
+                href="https://rawandpawco.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-[#2E5A44] underline"
+              >
+                Raw &amp; Paw Co.
+              </a>{' '}
+              functional supplements including clinical <strong>bovine plasma</strong>—avoiding the starch fillers that drive ear yeast, itchy paws, and deep skin fold flare-ups.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
               <div className="bg-[#F6F4EE] p-6 rounded-2xl border border-[#EAE5D9]">
                 <h4 className="font-bold text-[#D46A4E] mb-2 uppercase text-xs tracking-wider">
-                  Eradicating Yeast
+                  Cleaner Skin Folds &amp; Less Yeast
                 </h4>
                 <p className="text-[#5C6B63] text-sm leading-relaxed">
-                  Carbohydrates and sugars in kibble fuel yeast overgrowth, leading to smelly "Frito paws," chronic ear infections, and red skin. Raw diets eliminate the fuel source.
+                  Carbohydrates and sugars in commercial kibble feed yeast overgrowth—causing tear stains, red wrinkles, and smelly "Frito paws." Clean raw meat and organs eliminate that fuel source.
                 </p>
               </div>
               <div className="bg-[#F6F4EE] p-6 rounded-2xl border border-[#EAE5D9]">
                 <h4 className="font-bold text-[#2E5A44] mb-2 uppercase text-xs tracking-wider">
-                  Optimized Gut Health
+                  Stronger Gut &amp; Immunity
                 </h4>
                 <p className="text-[#5C6B63] text-sm leading-relaxed">
-                  A balanced raw diet dramatically improves digestion, resulting in smaller, firmer stools and maximizing nutrient absorption for coat density and shine.
+                  Bioactive immunoglobulins in bovine plasma fortify the intestinal barrier during weaning and relocation stress—producing compact stools, calmer digestion, and plush coats.
                 </p>
               </div>
             </div>
             <p className="text-[#5C6B63] text-sm italic border-l-4 border-[#D46A4E] pl-4 py-1 bg-[#F6F4EE] rounded-r-xl">
-              We require our buyers to be open to—and ideally commit to—a raw or gently cooked diet. It is the single most impactful decision you can make for your Frenchie's longevity.
+              We encourage every French Bulldog and Mini English Bulldog family to stay on raw or gently cooked whole food nutrition—and we send you home with clear transition support.
             </p>
           </div>
         </div>
@@ -213,7 +640,7 @@ const BuyerEducation: React.FC = () => {
               </div>
               <h3 className="text-[#1C2621] font-display font-bold text-xl mb-2">Raised In-Home</h3>
               <p className="text-[#5C6B63] text-sm leading-relaxed">
-                Our puppies are whelped and raised in the center of our home—exposed to household noises, children, and regular handling for confident temperaments.
+                Our puppies are whelped and raised in the center of our Oklahoma City home—exposed to household noises, children, and regular handling for confident temperaments.
               </p>
             </div>
 
@@ -223,7 +650,7 @@ const BuyerEducation: React.FC = () => {
               </div>
               <h3 className="text-[#1C2621] font-display font-bold text-xl mb-2">FaceTime Proof-of-Life</h3>
               <p className="text-[#5C6B63] text-sm leading-relaxed">
-                We offer real-time live video calls to verify the health, personality, and environment of your puppy before any deposit is placed. Total transparency.
+                We offer real-time live video calls to verify the health, personality, and environment of your French Bulldog or Mini English Bulldog puppy before any deposit is placed.
               </p>
             </div>
 
@@ -233,7 +660,7 @@ const BuyerEducation: React.FC = () => {
               </div>
               <h3 className="text-[#1C2621] font-display font-bold text-xl mb-2">Lifetime Support</h3>
               <p className="text-[#5C6B63] text-sm leading-relaxed">
-                Our relationship doesn't end on go-home day. We provide lifetime nutrition and care advice, and our contract guarantees a safe return if life ever changes.
+                Our relationship doesn’t end on go-home day. We provide lifetime nutrition and care advice, and our contract guarantees a safe return if life ever changes.
               </p>
             </div>
           </div>
@@ -258,7 +685,7 @@ const BuyerEducation: React.FC = () => {
               <span className="text-[#2E5A44] font-bold uppercase tracking-wider text-xs">Step 1</span>
               <h3 className="font-display font-bold text-xl text-[#1C2621] mt-1 mb-2">The Application</h3>
               <p className="text-[#5C6B63] text-sm">
-                Submit your application so we can learn about your lifestyle, home, and what you're looking for.
+                Submit your application so we can learn about your lifestyle, home, and whether a Frenchie or Mini English fits best.
               </p>
             </div>
 
@@ -267,9 +694,9 @@ const BuyerEducation: React.FC = () => {
                 <Video size={28} />
               </div>
               <span className="text-[#D46A4E] font-bold uppercase tracking-wider text-xs">Step 2</span>
-              <h3 className="font-display font-bold text-xl text-[#1C2621] mt-1 mb-2">The Interview</h3>
+              <h3 className="font-display font-bold text-xl text-[#1C2621] mt-1 mb-2">Live FaceTime Call</h3>
               <p className="text-[#5C6B63] text-sm">
-                A FaceTime or phone call to answer your questions and meet your puppy and parents live.
+                Meet your puppy, parents, and our Oklahoma City nursery live on video while getting all your questions answered.
               </p>
             </div>
 
@@ -280,7 +707,7 @@ const BuyerEducation: React.FC = () => {
               <span className="text-[#2E5A44] font-bold uppercase tracking-wider text-xs">Step 3</span>
               <h3 className="font-display font-bold text-xl text-[#1C2621] mt-1 mb-2">Deposit &amp; Contract</h3>
               <p className="text-[#5C6B63] text-sm">
-                Once approved, a deposit reserves your pup and you sign our health guarantee and contract.
+                Once approved, a deposit reserves your pup and you sign our written health guarantee and contract.
               </p>
             </div>
 
@@ -291,12 +718,12 @@ const BuyerEducation: React.FC = () => {
               <span className="text-[#D46A4E] font-bold uppercase tracking-wider text-xs">Step 4</span>
               <h3 className="font-display font-bold text-xl text-[#1C2621] mt-1 mb-2">Go-Home Day</h3>
               <p className="text-[#5C6B63] text-sm">
-                Welcome your new family member home with lifetime breeder support and feeding guidance.
+                Pick up in OKC or welcome your puppy via in-cabin Flight Nanny with lifetime breeder support.
               </p>
             </div>
           </div>
 
-          <div className="mt-12 flex justify-center">
+          <div className="mt-12 flex justify-center print:hidden">
             <Link
               to="/application"
               className="inline-flex items-center gap-3 px-9 py-4 bg-[#2E5A44] hover:bg-[#234735] text-white font-sans text-sm font-bold uppercase tracking-wider rounded-full shadow-md transition-all"

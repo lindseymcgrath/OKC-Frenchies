@@ -220,6 +220,14 @@ const ROUTE_META = {
     canonical: `${SITE_URL}/buyer-education`,
     label: 'Buyer Education & Standards'
   },
+  '/scam-prevention-checklist': {
+    title: 'French & Mini English Bulldog Puppy Scam Prevention Checklist | OKC Frenchies',
+    description:
+      'Interactive 8-point puppy scam prevention checklist for French Bulldog and Mini English Bulldog buyers: live FaceTime proof-of-life, 6-panel DNA checks, pricing reality, and safe in-cabin Flight Nanny rules.',
+    image: `${SITE_URL}/og/buyer-education.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/scam-prevention-checklist`,
+    label: 'Puppy Scam Prevention Checklist'
+  },
   '/french-bulldog-vs-mini-english-bulldog': {
     title: SEO_DATA.BreedComparison.title,
     description: SEO_DATA.BreedComparison.description,
