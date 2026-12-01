@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Loader2, AlertTriangle, Atom, X, FileText, Dna } from 'lucide-react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import SEO from './SEO';
 import glossaryData from '../data/glossary.json';
 
@@ -109,10 +109,10 @@ const Genetics: React.FC = () => {
             <Dna size={14} /> OKC Frenchies Coat &amp; Color Guide
           </span>
           <h1 className="font-display font-bold text-4xl md:text-6xl text-[#1C2621] mb-4">
-            The Genetic Encyclopedia
+            French &amp; Mini English Bulldog Coat &amp; DNA Encyclopedia
           </h1>
           <p className="font-sans text-[#5C6B63] max-w-2xl mx-auto text-base leading-relaxed">
-            Explore the rare loci, coat textures, and color genetics behind our French Bulldogs and Mini English Bulldogs. Tap any card for a deeper breakdown.
+            Explore the rare coat colors, textures, and DNA loci behind our French Bulldogs and Mini English Bulldogs—Fluffy (l1/l4), Floodle (RSPO2), Big Rope, Lilac Tri, Chocolate Tri Merle, Isabella &amp; Pink. Tap any card for a full breakdown.
           </p>
         </div>
 
@@ -196,6 +196,43 @@ const Genetics: React.FC = () => {
             })}
           </div>
         )}
+
+        <div className="mt-14 bg-white border border-[#EAE5D9] rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-xs">
+          <div>
+            <p className="font-sans text-[11px] font-extrabold uppercase tracking-wider text-[#2E5A44] mb-1">
+              See These Genetics In Person
+            </p>
+            <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#1C2621]">
+              Explore Available Puppies &amp; Proven DNA Studs
+            </h2>
+          </div>
+          <div className="flex flex-wrap gap-2.5">
+            <Link
+              to="/french-bulldog-puppies-for-sale"
+              className="bg-[#2E5A44] hover:bg-[#234735] text-white font-sans font-bold text-xs px-4 py-2.5 rounded-full transition-colors"
+            >
+              French Bulldog Puppies →
+            </Link>
+            <Link
+              to="/mini-english-bulldog-puppies-for-sale"
+              className="bg-[#D46A4E] hover:bg-[#bc583e] text-white font-sans font-bold text-xs px-4 py-2.5 rounded-full transition-colors"
+            >
+              Mini English Bulldogs →
+            </Link>
+            <Link
+              to="/french-bulldog-vs-mini-english-bulldog"
+              className="bg-[#F6F4EE] hover:bg-[#EFECE4] text-[#1C2621] border border-[#DCD6C8] font-sans font-bold text-xs px-4 py-2.5 rounded-full transition-colors"
+            >
+              Frenchie vs. Mini English →
+            </Link>
+            <Link
+              to="/french-bulldog-stud-service"
+              className="bg-[#F6F4EE] hover:bg-[#EFECE4] text-[#1C2621] border border-[#DCD6C8] font-sans font-bold text-xs px-4 py-2.5 rounded-full transition-colors"
+            >
+              Proven Stud Service →
+            </Link>
+          </div>
+        </div>
       </div>
 
       {/* Expanded Info Modal */}

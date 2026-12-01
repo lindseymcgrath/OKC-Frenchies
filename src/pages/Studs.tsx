@@ -1,5 +1,6 @@
 import React from 'react';
 import Gallery from '../components/Gallery';
+import BreedPillarContent, { BREED_PILLAR_FAQS } from '../components/BreedPillarContent';
 import SEO from '../components/SEO';
 import studsData from '../data/studs.json';
 import seoData from '../data/seo.json';
@@ -62,6 +63,18 @@ const Studs: React.FC = () => {
           }
         };
       })
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": BREED_PILLAR_FAQS['stud-service'].map((faq) => ({
+        "@type": "Question",
+        "name": faq.question,
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": faq.answer
+        }
+      }))
     }
   ];
 
@@ -70,7 +83,7 @@ const Studs: React.FC = () => {
       <SEO 
         title={seoData.Studs.title}
         description={seoData.Studs.description}
-        image="https://okcfrenchies.com/og/studs.jpg"
+        image="https://okcfrenchies.com/og/studs.jpg?v=6"
         url="https://okcfrenchies.com/french-bulldog-stud-service"
         schema={studsSchema}
       />
@@ -80,6 +93,7 @@ const Studs: React.FC = () => {
         title="Stud Gallery" 
         subtitle="Proven Producers"
       />
+      <BreedPillarContent variant="stud-service" />
     </>
   );
 };

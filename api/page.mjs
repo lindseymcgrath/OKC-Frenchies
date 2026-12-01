@@ -211,6 +211,41 @@ const ROUTE_META = {
     canonical: `${SITE_URL}/buyer-education`,
     label: 'Buyer Education & Standards'
   },
+  '/french-bulldog-vs-mini-english-bulldog': {
+    title: SEO_DATA.BreedComparison.title,
+    description: SEO_DATA.BreedComparison.description,
+    image: `${SITE_URL}/og/mini-english-puppies.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/french-bulldog-vs-mini-english-bulldog`,
+    label: 'French Bulldog vs. Mini English Bulldog'
+  },
+  '/english-bulldog-vs-french-bulldog': {
+    title: SEO_DATA.BreedComparison.title,
+    description: SEO_DATA.BreedComparison.description,
+    image: `${SITE_URL}/og/mini-english-puppies.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/french-bulldog-vs-mini-english-bulldog`,
+    label: 'French Bulldog vs. Mini English Bulldog'
+  },
+  '/flight-nanny-delivery': {
+    title: SEO_DATA.DeliveryAreas.title,
+    description: SEO_DATA.DeliveryAreas.description,
+    image: `${SITE_URL}/og/buyer-education.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/flight-nanny-delivery`,
+    label: 'OKC Pickup & Flight Nanny Delivery'
+  },
+  '/oklahoma-city-bulldog-breeder': {
+    title: SEO_DATA.DeliveryAreas.title,
+    description: SEO_DATA.DeliveryAreas.description,
+    image: `${SITE_URL}/og/buyer-education.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/flight-nanny-delivery`,
+    label: 'OKC Pickup & Flight Nanny Delivery'
+  },
+  '/nationwide-puppy-delivery': {
+    title: SEO_DATA.DeliveryAreas.title,
+    description: SEO_DATA.DeliveryAreas.description,
+    image: `${SITE_URL}/og/buyer-education.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/flight-nanny-delivery`,
+    label: 'OKC Pickup & Flight Nanny Delivery'
+  },
   '/puppy-inquiry-form': {
     title: SEO_DATA.Inquiry.title,
     description: SEO_DATA.Inquiry.description,
@@ -420,6 +455,8 @@ const buildSsrRootHtml = ({ title, description, matchedDog, matchedPost, pathnam
         <a href="/french-bulldog-breeding-protocol">Health &amp; Raw Protocol</a>
         <a href="/reproduction">Reproduction Lab</a>
         <a href="/buyer-education">Buyer Guide</a>
+        <a href="/french-bulldog-vs-mini-english-bulldog">French vs. Mini English Bulldog</a>
+        <a href="/flight-nanny-delivery">Flight Nanny Delivery</a>
         <a href="/french-bulldog-breeding-blog">Breeder Journal</a>
         <a href="/puppy-inquiry-form">Inquire (405.300.8482)</a>
       </nav>

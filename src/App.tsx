@@ -30,6 +30,8 @@ import KennelKingSupport from './pages/KennelKingSupport';
 import KennelKingDataDeletion from './pages/KennelKingDataDeletion';
 import Application from './pages/Application';
 import BuyerEducation from './pages/BuyerEducation';
+import BreedComparison from './pages/BreedComparison';
+import DeliveryAreas from './pages/DeliveryAreas';
 
 const SocialStudio = lazy(() => import('./pages/SocialStudio'));
 const ReproductionLab = lazy(() => import('./pages/ReproductionLab'));
@@ -82,6 +84,11 @@ const AppShell: React.FC = () => {
             <Route path="/breeder-lab" element={<ReproductionLab />} />
             <Route path="/theriogenology" element={<ReproductionLab />} />
             <Route path="/buyer-education" element={<BuyerEducation />} />
+            <Route path="/french-bulldog-vs-mini-english-bulldog" element={<BreedComparison />} />
+            <Route path="/english-bulldog-vs-french-bulldog" element={<BreedComparison />} />
+            <Route path="/flight-nanny-delivery" element={<DeliveryAreas />} />
+            <Route path="/oklahoma-city-bulldog-breeder" element={<DeliveryAreas />} />
+            <Route path="/nationwide-puppy-delivery" element={<DeliveryAreas />} />
             <Route path="/application" element={<Application />} />
             <Route path="/puppy-inquiry-form" element={<Inquiry />} />
             <Route path="/social-studio" element={<SocialStudio />} />

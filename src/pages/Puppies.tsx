@@ -1,5 +1,6 @@
 import React from 'react';
 import Gallery from '../components/Gallery';
+import BreedPillarContent, { BREED_PILLAR_FAQS } from '../components/BreedPillarContent';
 import SEO from '../components/SEO';
 import puppiesData from '../data/puppies.json';
 import seoData from '../data/seo.json';
@@ -100,43 +101,14 @@ const Puppies: React.FC<PuppiesProps> = ({ initialBreed }) => {
     {
       "@context": "https://schema.org",
       "@type": "FAQPage",
-      "mainEntity": isMiniEnglish
-        ? [
-            {
-              "@type": "Question",
-              "name": "What makes OKC Frenchies Mini English Bulldog puppies different?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Our Mini English Bulldogs feature compact structure, rare Lilac Tri and Chocolate Tri Merle genetics, and are raised in-home on a raw diet + clinical bovine plasma."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Can Mini English Bulldog puppies be delivered nationwide?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Yes. In-home pickup is available in Oklahoma City alongside in-cabin Flight Nanny delivery across the United States."
-              }
-            }
-          ]
-        : [
-            {
-              "@type": "Question",
-              "name": "What French Bulldog & Mini English Bulldog varieties are available?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "We raise Fluffy, Floodle, Big Rope, Lilac & Tan, Pink-carrier French Bulldogs as well as Lilac Tri and Chocolate Tri Merle Mini English Bulldogs."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "How do I reserve an available puppy?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Text Lindsey or Eric at 405.300.8482 or email info@okcfrenchies.com to request current videos, 6-panel DNA details, and schedule a live FaceTime meet-and-greet."
-              }
-            }
-          ]
+      "mainEntity": BREED_PILLAR_FAQS[isMiniEnglish ? 'mini-english' : 'french-bulldog'].map((faq) => ({
+        "@type": "Question",
+        "name": faq.question,
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": faq.answer
+        }
+      }))
     }
   ];
 
@@ -156,6 +128,7 @@ const Puppies: React.FC<PuppiesProps> = ({ initialBreed }) => {
         subtitle={isMiniEnglish ? 'Momma Poppi’s Litter & Available Pups' : 'The Next Generation'}
         initialBreed={initialBreed}
       />
+      <BreedPillarContent variant={isMiniEnglish ? 'mini-english' : 'french-bulldog'} />
     </>
   );
 };

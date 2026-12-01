@@ -228,6 +228,20 @@ const Navbar: React.FC = () => {
             >
               Journal &amp; Articles
             </Link>
+            <Link
+              to="/french-bulldog-vs-mini-english-bulldog"
+              className="px-4 py-2.5 rounded-2xl bg-white border border-[#E2DDD2] text-xs font-bold text-[#1C2621] text-center"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              Frenchie vs. Mini English
+            </Link>
+            <Link
+              to="/flight-nanny-delivery"
+              className="px-4 py-2.5 rounded-2xl bg-white border border-[#E2DDD2] text-xs font-bold text-[#1C2621] text-center"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              Flight Nanny Delivery
+            </Link>
           </div>
           <Link
             to="/puppy-inquiry-form"
