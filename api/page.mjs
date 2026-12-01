@@ -6,6 +6,7 @@ import {
   SEO_DATA
 } from './_htmlTemplate.mjs';
 
+const SITE_URL = 'https://okcfrenchies.com';
 const OG_VER = 'v=6';
 
 const slugify = (s) =>
@@ -21,182 +22,474 @@ const escapeHtml = (str) =>
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
 
+const toAbsoluteUrl = (pathOrUrl, fallback = `${SITE_URL}/og/home.jpg?${OG_VER}`) => {
+  if (!pathOrUrl) return fallback;
+  return String(pathOrUrl).startsWith('http')
+    ? String(pathOrUrl)
+    : `${SITE_URL}${String(pathOrUrl).startsWith('/') ? '' : '/'}${pathOrUrl}`;
+};
+
+const toAvailability = (status) => {
+  const s = String(status || '').toLowerCase();
+  if (s === 'available') return 'https://schema.org/InStock';
+  if (s === 'pending') return 'https://schema.org/PreOrder';
+  return 'https://schema.org/SoldOut';
+};
+
+const dogCanonicalUrl = (dog) => {
+  const slug = slugify(dog.name);
+  if (String(dog.type || '').toLowerCase() === 'stud') {
+    return `${SITE_URL}/french-bulldog-stud-service/${slug}`;
+  }
+  const isMini = String(dog.breed || '').toLowerCase().includes('mini');
+  const base = isMini
+    ? `${SITE_URL}/mini-english-bulldog-puppies-for-sale`
+    : `${SITE_URL}/french-bulldog-puppies-for-sale`;
+  return `${base}/${slug}`;
+};
+
+const safeJsonLdScript = (schemas) =>
+  `<script type="application/ld+json" data-ssr-seo="true">${JSON.stringify(schemas).replace(/<\//g, '<\\/')}</script>`;
+
 const ROUTE_META = {
   '/': {
     title: SEO_DATA.Home.title,
     description: SEO_DATA.Home.description,
-    image: `https://okcfrenchies.com/og/home.jpg?${OG_VER}`,
-    canonical: 'https://okcfrenchies.com/'
+    image: `${SITE_URL}/og/home.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/`,
+    label: 'Home'
   },
   '/french-bulldog-puppies-for-sale': {
     title: SEO_DATA.Puppies.title,
     description: SEO_DATA.Puppies.description,
-    image: `https://okcfrenchies.com/og/puppies.jpg?${OG_VER}`,
-    canonical: 'https://okcfrenchies.com/french-bulldog-puppies-for-sale'
+    image: `${SITE_URL}/og/puppies.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/french-bulldog-puppies-for-sale`,
+    label: 'French & Mini English Bulldog Puppies'
   },
   '/french-bulldogs': {
     title: 'Available French Bulldog Puppies in Oklahoma City | OKC Frenchies',
     description:
       'Available Fluffy, Pink Carrier, Floodle & Big Rope French Bulldog puppies raised underfoot in our Oklahoma City home on a raw diet + clinical bovine plasma.',
-    image: `https://okcfrenchies.com/og/puppies.jpg?${OG_VER}`,
-    canonical: 'https://okcfrenchies.com/french-bulldog-puppies-for-sale'
+    image: `${SITE_URL}/og/puppies.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/french-bulldog-puppies-for-sale`,
+    label: 'French Bulldog Puppies'
   },
   '/frenchies': {
     title: 'Available French Bulldog Puppies in Oklahoma City | OKC Frenchies',
     description:
       'Available Fluffy, Pink Carrier, Floodle & Big Rope French Bulldog puppies raised underfoot in our Oklahoma City home on a raw diet + clinical bovine plasma.',
-    image: `https://okcfrenchies.com/og/puppies.jpg?${OG_VER}`,
-    canonical: 'https://okcfrenchies.com/french-bulldog-puppies-for-sale'
+    image: `${SITE_URL}/og/puppies.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/french-bulldog-puppies-for-sale`,
+    label: 'French Bulldog Puppies'
   },
   '/mini-english-bulldog-puppies-for-sale': {
     title: 'Mini English Bulldog Puppies for Sale in Oklahoma City | OKC Frenchies',
     description:
       'Available Chocolate Tri Merle, Lilac Tri Merle & Lilac Tri Mini English Bulldog puppies raised underfoot in our Oklahoma City home on a raw diet + clinical bovine plasma.',
-    image: `https://okcfrenchies.com/og/mini-english-puppies.jpg?${OG_VER}`,
-    canonical: 'https://okcfrenchies.com/mini-english-bulldog-puppies-for-sale'
+    image: `${SITE_URL}/og/mini-english-puppies.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/mini-english-bulldog-puppies-for-sale`,
+    label: 'Mini English Bulldog Puppies'
   },
   '/mini-english-bulldogs': {
     title: 'Mini English Bulldog Puppies for Sale in Oklahoma City | OKC Frenchies',
     description:
       'Available Chocolate Tri Merle, Lilac Tri Merle & Lilac Tri Mini English Bulldog puppies raised underfoot in our Oklahoma City home on a raw diet + clinical bovine plasma.',
-    image: `https://okcfrenchies.com/og/mini-english-puppies.jpg?${OG_VER}`,
-    canonical: 'https://okcfrenchies.com/mini-english-bulldog-puppies-for-sale'
+    image: `${SITE_URL}/og/mini-english-puppies.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/mini-english-bulldog-puppies-for-sale`,
+    label: 'Mini English Bulldog Puppies'
   },
   '/english-bulldog-puppies': {
     title: 'Mini English Bulldog Puppies for Sale in Oklahoma City | OKC Frenchies',
     description:
       'Available Chocolate Tri Merle, Lilac Tri Merle & Lilac Tri Mini English Bulldog puppies raised underfoot in our Oklahoma City home on a raw diet + clinical bovine plasma.',
-    image: `https://okcfrenchies.com/og/mini-english-puppies.jpg?${OG_VER}`,
-    canonical: 'https://okcfrenchies.com/mini-english-bulldog-puppies-for-sale'
+    image: `${SITE_URL}/og/mini-english-puppies.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/mini-english-bulldog-puppies-for-sale`,
+    label: 'English Bulldog Puppies'
   },
   '/puppies': {
     title: SEO_DATA.Puppies.title,
     description: SEO_DATA.Puppies.description,
-    image: `https://okcfrenchies.com/og/puppies.jpg?${OG_VER}`,
-    canonical: 'https://okcfrenchies.com/french-bulldog-puppies-for-sale'
+    image: `${SITE_URL}/og/puppies.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/french-bulldog-puppies-for-sale`,
+    label: 'Puppies for Sale'
   },
   '/puppies-for-sale': {
     title: SEO_DATA.Puppies.title,
     description: SEO_DATA.Puppies.description,
-    image: `https://okcfrenchies.com/og/puppies.jpg?${OG_VER}`,
-    canonical: 'https://okcfrenchies.com/french-bulldog-puppies-for-sale'
+    image: `${SITE_URL}/og/puppies.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/french-bulldog-puppies-for-sale`,
+    label: 'Puppies for Sale'
   },
   '/french-bulldog-stud-service': {
     title: SEO_DATA.Studs.title,
     description: SEO_DATA.Studs.description,
-    image: `https://okcfrenchies.com/og/studs.jpg?${OG_VER}`,
-    canonical: 'https://okcfrenchies.com/french-bulldog-stud-service'
+    image: `${SITE_URL}/og/studs.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/french-bulldog-stud-service`,
+    label: 'Stud Service'
   },
   '/studs': {
     title: SEO_DATA.Studs.title,
     description: SEO_DATA.Studs.description,
-    image: `https://okcfrenchies.com/og/studs.jpg?${OG_VER}`,
-    canonical: 'https://okcfrenchies.com/french-bulldog-stud-service'
+    image: `${SITE_URL}/og/studs.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/french-bulldog-stud-service`,
+    label: 'Stud Service'
   },
   '/french-bulldog-coat-color-genetics': {
     title: SEO_DATA.Genetics.title,
     description: SEO_DATA.Genetics.description,
-    image: `https://okcfrenchies.com/og/genetics.jpg?${OG_VER}`,
-    canonical: 'https://okcfrenchies.com/french-bulldog-coat-color-genetics'
+    image: `${SITE_URL}/og/genetics.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/french-bulldog-coat-color-genetics`,
+    label: 'Coat & DNA Genetics Guide'
   },
   '/genetics': {
     title: SEO_DATA.Genetics.title,
     description: SEO_DATA.Genetics.description,
-    image: `https://okcfrenchies.com/og/genetics.jpg?${OG_VER}`,
-    canonical: 'https://okcfrenchies.com/french-bulldog-coat-color-genetics'
+    image: `${SITE_URL}/og/genetics.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/french-bulldog-coat-color-genetics`,
+    label: 'Coat & DNA Genetics Guide'
   },
   '/french-bulldog-breeding-blog': {
     title: SEO_DATA.Blog.title,
     description: SEO_DATA.Blog.description,
-    image: `https://okcfrenchies.com/og/blog.jpg?${OG_VER}`,
-    canonical: 'https://okcfrenchies.com/french-bulldog-breeding-blog'
+    image: `${SITE_URL}/og/blog.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/french-bulldog-breeding-blog`,
+    label: 'Breeder Journal'
   },
   '/blog': {
     title: SEO_DATA.Blog.title,
     description: SEO_DATA.Blog.description,
-    image: `https://okcfrenchies.com/og/blog.jpg?${OG_VER}`,
-    canonical: 'https://okcfrenchies.com/french-bulldog-breeding-blog'
+    image: `${SITE_URL}/og/blog.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/french-bulldog-breeding-blog`,
+    label: 'Breeder Journal'
   },
   '/journal': {
     title: SEO_DATA.Blog.title,
     description: SEO_DATA.Blog.description,
-    image: `https://okcfrenchies.com/og/blog.jpg?${OG_VER}`,
-    canonical: 'https://okcfrenchies.com/french-bulldog-breeding-blog'
+    image: `${SITE_URL}/og/blog.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/french-bulldog-breeding-blog`,
+    label: 'Breeder Journal'
   },
   '/french-bulldog-breeding-protocol': {
     title: SEO_DATA.Protocol.title,
     description: SEO_DATA.Protocol.description,
-    image: `https://okcfrenchies.com/og/protocol.jpg?${OG_VER}`,
-    canonical: 'https://okcfrenchies.com/french-bulldog-breeding-protocol'
+    image: `${SITE_URL}/og/protocol.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/french-bulldog-breeding-protocol`,
+    label: 'Health & Nutrition Protocol'
   },
   '/protocol': {
     title: SEO_DATA.Protocol.title,
     description: SEO_DATA.Protocol.description,
-    image: `https://okcfrenchies.com/og/protocol.jpg?${OG_VER}`,
-    canonical: 'https://okcfrenchies.com/french-bulldog-breeding-protocol'
+    image: `${SITE_URL}/og/protocol.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/french-bulldog-breeding-protocol`,
+    label: 'Health & Nutrition Protocol'
   },
   '/reproduction': {
     title: SEO_DATA.Reproduction.title,
     description: SEO_DATA.Reproduction.description,
-    image: `https://okcfrenchies.com/og/protocol.jpg?${OG_VER}`,
-    canonical: 'https://okcfrenchies.com/reproduction'
+    image: `${SITE_URL}/og/protocol.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/reproduction`,
+    label: 'Reproduction & Progesterone Lab'
   },
   '/breeder-lab': {
     title: SEO_DATA.Reproduction.title,
     description: SEO_DATA.Reproduction.description,
-    image: `https://okcfrenchies.com/og/protocol.jpg?${OG_VER}`,
-    canonical: 'https://okcfrenchies.com/reproduction'
+    image: `${SITE_URL}/og/protocol.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/reproduction`,
+    label: 'Reproduction & Progesterone Lab'
   },
   '/theriogenology': {
     title: SEO_DATA.Reproduction.title,
     description: SEO_DATA.Reproduction.description,
-    image: `https://okcfrenchies.com/og/protocol.jpg?${OG_VER}`,
-    canonical: 'https://okcfrenchies.com/reproduction'
+    image: `${SITE_URL}/og/protocol.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/reproduction`,
+    label: 'Reproduction & Progesterone Lab'
   },
   '/buyer-education': {
     title: SEO_DATA.BuyerEducation.title,
     description: SEO_DATA.BuyerEducation.description,
-    image: `https://okcfrenchies.com/og/buyer-education.jpg?${OG_VER}`,
-    canonical: 'https://okcfrenchies.com/buyer-education'
+    image: `${SITE_URL}/og/buyer-education.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/buyer-education`,
+    label: 'Buyer Education & Standards'
   },
   '/puppy-inquiry-form': {
     title: SEO_DATA.Inquiry.title,
     description: SEO_DATA.Inquiry.description,
-    image: `https://okcfrenchies.com/og/inquiry.jpg?${OG_VER}`,
-    canonical: 'https://okcfrenchies.com/puppy-inquiry-form'
+    image: `${SITE_URL}/og/inquiry.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/puppy-inquiry-form`,
+    label: 'Inquire About a Puppy'
   },
   '/inquiry': {
     title: SEO_DATA.Inquiry.title,
     description: SEO_DATA.Inquiry.description,
-    image: `https://okcfrenchies.com/og/inquiry.jpg?${OG_VER}`,
-    canonical: 'https://okcfrenchies.com/puppy-inquiry-form'
+    image: `${SITE_URL}/og/inquiry.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/puppy-inquiry-form`,
+    label: 'Inquire About a Puppy'
   },
   '/application': {
     title: SEO_DATA.Application.title,
     description: SEO_DATA.Application.description,
-    image: `https://okcfrenchies.com/og/application.jpg?${OG_VER}`,
-    canonical: 'https://okcfrenchies.com/application'
+    image: `${SITE_URL}/og/application.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/application`,
+    label: 'Puppy Application'
   },
   '/admin/social-studio': {
     title: 'OKC Frenchies Card Studio | Social Media Creator',
     description:
       'Create custom Instagram feed posts, stories, and carousels with Botanical Arch, Oval Cameo & Polaroid templates for OKC Frenchies.',
-    image: `https://okcfrenchies.com/og/studio.jpg?${OG_VER}`,
-    canonical: 'https://okcfrenchies.com/admin/social-studio'
+    image: `${SITE_URL}/og/studio.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/admin/social-studio`,
+    label: 'Social Studio'
   },
   '/social-studio': {
     title: 'OKC Frenchies Card Studio | Social Media Creator',
     description:
       'Create custom Instagram feed posts, stories, and carousels with Botanical Arch, Oval Cameo & Polaroid templates for OKC Frenchies.',
-    image: `https://okcfrenchies.com/og/studio.jpg?${OG_VER}`,
-    canonical: 'https://okcfrenchies.com/admin/social-studio'
+    image: `${SITE_URL}/og/studio.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/admin/social-studio`,
+    label: 'Social Studio'
   }
+};
+
+const buildJsonLd = ({ pathname, canonical, title, description, matchedDog, matchedPost, meta }) => {
+  const schemas = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      '@id': `${SITE_URL}/#organization`,
+      name: 'OKC Frenchies',
+      url: SITE_URL,
+      logo: `${SITE_URL}/IMG_3894.png`,
+      sameAs: ['https://www.instagram.com/okcfrenchies'],
+      founder: ['Lindsey Steward', 'Eric Steward'].map((name) => ({
+        '@type': 'Person',
+        '@id': `https://okieestates.com/#${name.toLowerCase().replace(' ', '-')}`,
+        name,
+        worksFor: [
+          { '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: 'OKC Frenchies', url: SITE_URL },
+          { '@type': 'Organization', '@id': 'https://rawandpawco.com/#organization', name: 'Raw & Paw Co.', url: 'https://rawandpawco.com' },
+          { '@type': 'RealEstateAgent', '@id': 'https://okieestates.com/#organization', name: 'Okie Estates Group', url: 'https://okieestates.com' }
+        ]
+      }))
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'LocalBusiness',
+      '@id': `${SITE_URL}/#localbusiness`,
+      name: 'OKC Frenchies',
+      description:
+        'Health-tested French Bulldog and Mini English Bulldog puppies & stud service raised underfoot in Oklahoma City on a raw diet + bovine plasma, with Flight Nanny delivery nationwide.',
+      image: `${SITE_URL}/IMG_3894.png`,
+      url: SITE_URL,
+      telephone: '+1-405-300-8482',
+      email: 'info@okcfrenchies.com',
+      priceRange: '$$$',
+      areaServed: [
+        'Oklahoma City, OK',
+        'Edmond, OK',
+        'Norman, OK',
+        'Tulsa, OK',
+        'Dallas-Fort Worth, TX',
+        'United States'
+      ],
+      sameAs: ['https://www.instagram.com/okcfrenchies'],
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Oklahoma City',
+        addressRegion: 'OK',
+        addressCountry: 'US'
+      }
+    }
+  ];
+
+  const breadcrumbs = [{ '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` }];
+  if (matchedDog) {
+    const isStud = String(matchedDog.type || '').toLowerCase() === 'stud';
+    const isMini = String(matchedDog.breed || '').toLowerCase().includes('mini');
+    breadcrumbs.push({
+      '@type': 'ListItem',
+      position: 2,
+      name: isStud ? 'Stud Service' : isMini ? 'Mini English Bulldog Puppies' : 'French Bulldog Puppies',
+      item: isStud
+        ? `${SITE_URL}/french-bulldog-stud-service`
+        : isMini
+          ? `${SITE_URL}/mini-english-bulldog-puppies-for-sale`
+          : `${SITE_URL}/french-bulldog-puppies-for-sale`
+    });
+    breadcrumbs.push({ '@type': 'ListItem', position: 3, name: matchedDog.name, item: canonical });
+  } else if (matchedPost) {
+    breadcrumbs.push({
+      '@type': 'ListItem',
+      position: 2,
+      name: 'Breeder Journal',
+      item: `${SITE_URL}/french-bulldog-breeding-blog`
+    });
+    breadcrumbs.push({ '@type': 'ListItem', position: 3, name: matchedPost.title, item: canonical });
+  } else if (pathname !== '/') {
+    breadcrumbs.push({ '@type': 'ListItem', position: 2, name: meta.label || title, item: canonical });
+  }
+  schemas.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumbs });
+
+  if (matchedDog) {
+    const numericPrice = Number(String(matchedDog.price || '').replace(/[^0-9.]/g, ''));
+    schemas.push({
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: `${matchedDog.name} — ${matchedDog.breed || 'French Bulldog'}`,
+      url: canonical,
+      image: [toAbsoluteUrl(matchedDog.image)],
+      brand: { '@type': 'Brand', name: 'OKC Frenchies' },
+      description: matchedDog.description || description,
+      offers: {
+        '@type': 'Offer',
+        url: canonical,
+        priceCurrency: 'USD',
+        ...(numericPrice > 0 ? { price: String(numericPrice) } : {}),
+        availability: toAvailability(matchedDog.status)
+      }
+    });
+  } else if (matchedPost) {
+    schemas.push({
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: matchedPost.title,
+      description: matchedPost.summary || description,
+      image: toAbsoluteUrl(matchedPost.image || `/og/blog.jpg?${OG_VER}`),
+      datePublished: matchedPost.date,
+      mainEntityOfPage: canonical,
+      author: { '@type': 'Person', name: 'Lindsey Steward' },
+      publisher: { '@type': 'Organization', name: 'OKC Frenchies', url: SITE_URL }
+    });
+  } else if (
+    pathname === '/' ||
+    pathname.includes('puppies') ||
+    pathname.includes('french') ||
+    pathname.includes('english') ||
+    pathname.includes('stud')
+  ) {
+    const isStudRoute = pathname.includes('stud');
+    const isMiniRoute = pathname.includes('mini-english') || pathname.includes('english-bulldog');
+    const isFrenchRoute = pathname === '/french-bulldogs' || pathname === '/frenchies';
+    const items = isStudRoute
+      ? STUDS_DATA
+      : PUPPIES_DATA.filter((d) => {
+          if (isMiniRoute) return String(d.breed || '').toLowerCase().includes('mini');
+          if (isFrenchRoute) return String(d.breed || '').toLowerCase() === 'french bulldog';
+          return true;
+        });
+
+    schemas.push({
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      itemListElement: items.map((dog, index) => {
+        const numericPrice = Number(String(dog.price || '').replace(/[^0-9.]/g, ''));
+        const dogUrl = dogCanonicalUrl(dog);
+        return {
+          '@type': 'ListItem',
+          position: index + 1,
+          item: {
+            '@type': 'Product',
+            name: dog.name,
+            url: dogUrl,
+            image: toAbsoluteUrl(dog.image),
+            description: dog.description || `${dog.breed} — ${dog.dna}`,
+            offers: {
+              '@type': 'Offer',
+              url: dogUrl,
+              priceCurrency: 'USD',
+              ...(numericPrice > 0 ? { price: String(numericPrice) } : {}),
+              availability: toAvailability(dog.status)
+            }
+          }
+        };
+      })
+    });
+  }
+
+  return schemas;
+};
+
+const buildSsrRootHtml = ({ title, description, matchedDog, matchedPost, pathname }) => {
+  const navHtml = `
+    <header>
+      <a href="/">OKC Frenchies</a>
+      <nav aria-label="Primary navigation">
+        <a href="/french-bulldog-puppies-for-sale">French Bulldog Puppies</a>
+        <a href="/mini-english-bulldog-puppies-for-sale">Mini English Bulldog Puppies</a>
+        <a href="/french-bulldog-stud-service">Stud Service</a>
+        <a href="/french-bulldog-coat-color-genetics">DNA &amp; Genetics</a>
+        <a href="/french-bulldog-breeding-protocol">Health &amp; Raw Protocol</a>
+        <a href="/reproduction">Reproduction Lab</a>
+        <a href="/buyer-education">Buyer Guide</a>
+        <a href="/french-bulldog-breeding-blog">Breeder Journal</a>
+        <a href="/puppy-inquiry-form">Inquire (405.300.8482)</a>
+      </nav>
+    </header>`;
+
+  if (matchedDog) {
+    const imgAlt = escapeHtml(matchedDog.altText || `${matchedDog.name} - ${matchedDog.breed}`);
+    return `<div class="ssr-seo-fallback">${navHtml}<main>
+      <h1>${escapeHtml(matchedDog.name)} — ${escapeHtml(matchedDog.breed || 'Bulldog')}</h1>
+      <p>Status: ${escapeHtml(matchedDog.status)} | Price: ${escapeHtml(matchedDog.price)} | DNA: ${escapeHtml(matchedDog.dna)}</p>
+      <p>${escapeHtml(matchedDog.description || description)}</p>
+      ${matchedDog.image ? `<img src="${escapeHtml(matchedDog.image)}" alt="${imgAlt}" />` : ''}
+      <p><a href="/puppy-inquiry-form?dog=${encodeURIComponent(matchedDog.name)}">Inquire about ${escapeHtml(matchedDog.name)}</a> or text Lindsey &amp; Eric at 405.300.8482.</p>
+    </main></div>`;
+  }
+
+  if (matchedPost) {
+    return `<div class="ssr-seo-fallback">${navHtml}<main><article>
+      <h1>${escapeHtml(matchedPost.title)}</h1>
+      <p>${escapeHtml(matchedPost.category)} • ${escapeHtml(matchedPost.date)}</p>
+      <p>${escapeHtml(matchedPost.summary)}</p>
+      ${matchedPost.content || ''}
+      <p><a href="/french-bulldog-breeding-blog">Back to OKC Frenchies Journal</a></p>
+    </article></main></div>`;
+  }
+
+  const availablePups = PUPPIES_DATA.filter((d) => {
+    const s = String(d.status || '').toLowerCase();
+    return s === 'available' || s === 'pending' || s.includes('retained') || s.includes('co-own');
+  });
+
+  return `<div class="ssr-seo-fallback">${navHtml}<main>
+    <h1>${escapeHtml(title)}</h1>
+    <p>${escapeHtml(description)}</p>
+    ${pathname.includes('stud') ? '' : `<section>
+      <h2>Available French Bulldog &amp; Mini English Bulldog Puppies</h2>
+      <ul>
+        ${availablePups
+          .map(
+            (dog) =>
+              `<li><a href="${escapeHtml(dogCanonicalUrl(dog).replace(SITE_URL, ''))}">${escapeHtml(dog.name)}</a> — ${escapeHtml(dog.breed)} (${escapeHtml(dog.gender)}, ${escapeHtml(dog.status)}): ${escapeHtml(dog.description || dog.dna)}</li>`
+          )
+          .join('')}
+      </ul>
+    </section>`}
+    <section>
+      <h2>Proven French Bulldog Stud Service</h2>
+      <ul>
+        ${STUDS_DATA.map(
+          (stud) =>
+            `<li><a href="/french-bulldog-stud-service/${escapeHtml(slugify(stud.name))}">${escapeHtml(stud.name)}</a> — ${escapeHtml(stud.description || stud.dna)}</li>`
+        ).join('')}
+      </ul>
+    </section>
+    <section>
+      <h2>Breeder Genetics &amp; Care Guides</h2>
+      <ul>
+        ${BLOG_DATA.map(
+          (post) =>
+            `<li><a href="/french-bulldog-breeding-blog/${escapeHtml(post.id)}">${escapeHtml(post.title)}</a> — ${escapeHtml(post.summary)}</li>`
+        ).join('')}
+      </ul>
+    </section>
+  </main></div>`;
 };
 
 export default function handler(req, res) {
   try {
     const rawUrl = req.url || '/';
-    const parsed = new URL(rawUrl, 'https://okcfrenchies.com');
+    const parsed = new URL(rawUrl, SITE_URL);
     const rewrittenPath =
       parsed.searchParams.get('__path') ||
       req.headers?.['x-matched-path'] ||
@@ -208,49 +501,58 @@ export default function handler(req, res) {
     cleanSearchParams.delete('__path');
     const cleanSearch = cleanSearchParams.toString() ? `?${cleanSearchParams.toString()}` : '';
 
+    const isAdminStudio = pathname === '/social-studio' || pathname === '/admin/social-studio';
     const meta = ROUTE_META[pathname] || ROUTE_META['/'];
     let title = meta.title;
     let description = meta.description;
     let image = meta.image;
-    let canonical = meta.canonical || `https://okcfrenchies.com${pathname}`;
-    const pageUrl = `https://okcfrenchies.com${pathname}${cleanSearch}`;
+    let canonical = meta.canonical || `${SITE_URL}${pathname}`;
+    const pageUrl = `${SITE_URL}${pathname}${cleanSearch}`;
 
-    // Support both /puppies/:slug, /studs/:slug AND ?dog=Name
-    const pathDogMatch = pathname.match(/^\/(?:puppies|studs|french-bulldog-puppies-for-sale|french-bulldog-stud-service)\/([^/]+)$/i);
+    // Support clean slug paths + legacy ?dog=Name
+    const pathDogMatch = pathname.match(
+      /^\/(?:puppies|studs|french-bulldog-puppies-for-sale|mini-english-bulldog-puppies-for-sale|mini-english-bulldogs|english-bulldog-puppies|french-bulldog-stud-service)\/([^/]+)$/i
+    );
     const dogQuery = pathDogMatch ? decodeURIComponent(pathDogMatch[1]) : parsed.searchParams.get('dog');
 
+    let matchedDog = null;
     if (dogQuery) {
       const q = dogQuery.toLowerCase();
       const allDogs = [...PUPPIES_DATA, ...STUDS_DATA];
-      const match = allDogs.find(
-        (d) =>
-          String(d.name || '').toLowerCase() === q ||
-          slugify(d.name) === q ||
-          String(d.id || '').toLowerCase() === q
-      );
-      if (match) {
-        title = `Meet ${match.name} (${match.breed}) | OKC Frenchies`;
-        description = `${match.status || match.type} • ${match.gender || ''} • ${match.dna}. ${match.description || 'Raised in-home in Oklahoma City. Text 405.300.8482.'}`.trim();
-        image = `https://okcfrenchies.com/og/dogs/${slugify(match.name)}.jpg?${OG_VER}`;
-        canonical = pageUrl;
+      matchedDog =
+        allDogs.find(
+          (d) =>
+            String(d.name || '').toLowerCase() === q ||
+            slugify(d.name) === q ||
+            String(d.id || '').toLowerCase() === q
+        ) || null;
+      if (matchedDog) {
+        title = `Meet ${matchedDog.name} (${matchedDog.breed}) | OKC Frenchies`;
+        description = `${matchedDog.status || matchedDog.type} • ${matchedDog.gender || ''} • ${matchedDog.dna}. ${matchedDog.description || 'Raised in-home in Oklahoma City. Text 405.300.8482.'}`.trim();
+        image = `${SITE_URL}/og/dogs/${slugify(matchedDog.name)}.jpg?${OG_VER}`;
+        canonical = dogCanonicalUrl(matchedDog);
       }
     }
 
-    const postQuery = parsed.searchParams.get('post');
+    // Support clean blog slug paths + legacy ?post=id
+    const pathPostMatch = pathname.match(/^\/(?:french-bulldog-breeding-blog|blog|journal)\/([^/]+)$/i);
+    const postQuery = pathPostMatch ? decodeURIComponent(pathPostMatch[1]) : parsed.searchParams.get('post');
+
+    let matchedPost = null;
     if (postQuery) {
       const q = postQuery.toLowerCase();
-      const match = BLOG_DATA.find(
-        (p) =>
-          String(p.id || '').toLowerCase() === q ||
-          String(p.title || '').toLowerCase() === q
-      );
-      if (match) {
-        title = `${match.title} | OKC Frenchies Journal`;
-        description = match.summary || description;
-        if (match.image) {
-          image = match.image.startsWith('http')
-            ? match.image
-            : `https://okcfrenchies.com${match.image}`;
+      matchedPost =
+        BLOG_DATA.find(
+          (p) =>
+            String(p.id || '').toLowerCase() === q ||
+            String(p.title || '').toLowerCase() === q
+        ) || null;
+      if (matchedPost) {
+        title = `${matchedPost.title} | OKC Frenchies Journal`;
+        description = matchedPost.summary || description;
+        canonical = `${SITE_URL}/french-bulldog-breeding-blog/${String(matchedPost.id).toLowerCase()}`;
+        if (matchedPost.image) {
+          image = toAbsoluteUrl(matchedPost.image);
         }
       }
     }
@@ -261,13 +563,21 @@ export default function handler(req, res) {
     html = html.replace(/<meta name="title" content="[^"]*">/, `<meta name="title" content="${escapeHtml(title)}">`);
     html = html.replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${escapeHtml(description)}">`);
     html = html.replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${escapeHtml(pageUrl)}">`);
+    if (matchedPost) {
+      html = html.replace(/<meta property="og:type" content="[^"]*">/, '<meta property="og:type" content="article">');
+    }
     html = html.replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${escapeHtml(title)}">`);
     html = html.replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${escapeHtml(description)}">`);
     html = html.replace(/<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${escapeHtml(image)}">`);
     html = html.replace(/<meta name="twitter:title" content="[^"]*">/, `<meta name="twitter:title" content="${escapeHtml(title)}">`);
     html = html.replace(/<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${escapeHtml(description)}">`);
+    html = html.replace(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${escapeHtml(image)}">`);
 
-    if (pathname === '/social-studio' || pathname === '/admin/social-studio') {
+    if (isAdminStudio) {
+      html = html.replace(
+        /<meta name="robots" content="[^"]*">/,
+        '<meta name="robots" content="noindex, nofollow">'
+      );
       html = html.replace(
         /<link rel="icon"[^>]*>/,
         '<link rel="icon" type="image/png" href="/studio-touch-icon.png?v=2">'
@@ -284,6 +594,14 @@ export default function handler(req, res) {
         /<meta name="apple-mobile-web-app-title"[^>]*>/,
         '<meta name="apple-mobile-web-app-title" content="OKC Studio">'
       );
+    } else {
+      const jsonLdTag = safeJsonLdScript(
+        buildJsonLd({ pathname, canonical, title, description, matchedDog, matchedPost, meta })
+      );
+      html = html.replace('</head>', `${jsonLdTag}\n</head>`);
+
+      const ssrHtml = buildSsrRootHtml({ title, description, matchedDog, matchedPost, pathname });
+      html = html.replace('<div id="root"></div>', `<div id="root">${ssrHtml}</div>`);
     }
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');

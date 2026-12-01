@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import ReactGA from 'react-ga4';
 
@@ -30,8 +30,9 @@ import KennelKingSupport from './pages/KennelKingSupport';
 import KennelKingDataDeletion from './pages/KennelKingDataDeletion';
 import Application from './pages/Application';
 import BuyerEducation from './pages/BuyerEducation';
-import SocialStudio from './pages/SocialStudio';
-import ReproductionLab from './pages/ReproductionLab';
+
+const SocialStudio = lazy(() => import('./pages/SocialStudio'));
+const ReproductionLab = lazy(() => import('./pages/ReproductionLab'));
 
 const AppShell: React.FC = () => {
   const location = useLocation();
@@ -49,48 +50,59 @@ const AppShell: React.FC = () => {
     >
       {!isStudioRoute && <Navbar />}
       <main className={isStudioRoute ? 'h-full overflow-hidden' : 'min-h-screen'}>
-        <Routes>
-          <Route path="/" element={<Home />} />
+        <Suspense
+          fallback={
+            <div className="min-h-screen flex items-center justify-center bg-[#F6F4EE] text-[#2E5A44] font-sans font-bold text-sm">
+              Loading...
+            </div>
+          }
+        >
+          <Routes>
+            <Route path="/" element={<Home />} />
 
-          {/* 🍎 App Store Mandatory Pages (Orphan pages) */}
-          <Route path="/kennel-king-privacy" element={<KennelKingPrivacy />} />
-          <Route path="/kennel-king-support" element={<KennelKingSupport />} />
-          <Route path="/kennel-king-data-deletion" element={<KennelKingDataDeletion />} />
+            {/* 🍎 App Store Mandatory Pages (Orphan pages) */}
+            <Route path="/kennel-king-privacy" element={<KennelKingPrivacy />} />
+            <Route path="/kennel-king-support" element={<KennelKingSupport />} />
+            <Route path="/kennel-king-data-deletion" element={<KennelKingDataDeletion />} />
 
-          {/* 🎯 SEO Long-Tail Slugs - Keep these for Vercel/Google indexing */}
-          <Route path="/french-bulldog-puppies-for-sale" element={<Puppies />} />
-          <Route path="/mini-english-bulldog-puppies-for-sale" element={<Puppies initialBreed="Mini English Bulldog" />} />
-          <Route path="/mini-english-bulldogs" element={<Puppies initialBreed="Mini English Bulldog" />} />
-          <Route path="/english-bulldog-puppies" element={<Puppies initialBreed="Mini English Bulldog" />} />
-          <Route path="/french-bulldogs" element={<Puppies initialBreed="French Bulldog" />} />
-          <Route path="/frenchies" element={<Puppies initialBreed="French Bulldog" />} />
-          <Route path="/french-bulldog-stud-service" element={<Studs />} />
-          <Route path="/french-bulldog-breeding-blog" element={<Blog />} />
-          <Route path="/french-bulldog-coat-color-genetics" element={<Genetics />} />
-          <Route path="/french-bulldog-breeding-protocol" element={<Protocol />} />
-          <Route path="/reproduction" element={<ReproductionLab />} />
-          <Route path="/breeder-lab" element={<ReproductionLab />} />
-          <Route path="/theriogenology" element={<ReproductionLab />} />
-          <Route path="/buyer-education" element={<BuyerEducation />} />
-          <Route path="/application" element={<Application />} />
-          <Route path="/puppy-inquiry-form" element={<Inquiry />} />
-          <Route path="/social-studio" element={<SocialStudio />} />
-          <Route path="/admin/social-studio" element={<SocialStudio />} />
+            {/* 🎯 SEO Long-Tail Slugs - Keep these for Vercel/Google indexing */}
+            <Route path="/french-bulldog-puppies-for-sale" element={<Puppies />} />
+            <Route path="/mini-english-bulldog-puppies-for-sale" element={<Puppies initialBreed="Mini English Bulldog" />} />
+            <Route path="/mini-english-bulldog-puppies-for-sale/:dogSlug" element={<Puppies initialBreed="Mini English Bulldog" />} />
+            <Route path="/mini-english-bulldogs" element={<Puppies initialBreed="Mini English Bulldog" />} />
+            <Route path="/english-bulldog-puppies" element={<Puppies initialBreed="Mini English Bulldog" />} />
+            <Route path="/french-bulldogs" element={<Puppies initialBreed="French Bulldog" />} />
+            <Route path="/frenchies" element={<Puppies initialBreed="French Bulldog" />} />
+            <Route path="/french-bulldog-stud-service" element={<Studs />} />
+            <Route path="/french-bulldog-breeding-blog" element={<Blog />} />
+            <Route path="/french-bulldog-breeding-blog/:postSlug" element={<Blog />} />
+            <Route path="/french-bulldog-coat-color-genetics" element={<Genetics />} />
+            <Route path="/french-bulldog-breeding-protocol" element={<Protocol />} />
+            <Route path="/reproduction" element={<ReproductionLab />} />
+            <Route path="/breeder-lab" element={<ReproductionLab />} />
+            <Route path="/theriogenology" element={<ReproductionLab />} />
+            <Route path="/buyer-education" element={<BuyerEducation />} />
+            <Route path="/application" element={<Application />} />
+            <Route path="/puppy-inquiry-form" element={<Inquiry />} />
+            <Route path="/social-studio" element={<SocialStudio />} />
+            <Route path="/admin/social-studio" element={<SocialStudio />} />
 
-          {/* 🔗 Legacy Redirects & Direct Dog Modal Links */}
-          <Route path="/puppies" element={<Puppies />} />
-          <Route path="/puppies-for-sale" element={<Puppies />} />
-          <Route path="/puppies/:dogSlug" element={<Puppies />} />
-          <Route path="/french-bulldog-puppies-for-sale/:dogSlug" element={<Puppies />} />
-          <Route path="/studs" element={<Studs />} />
-          <Route path="/studs/:dogSlug" element={<Studs />} />
-          <Route path="/french-bulldog-stud-service/:dogSlug" element={<Studs />} />
-          <Route path="/blog" element={<Blog />} />
-          <Route path="/journal" element={<Blog />} />
-          <Route path="/protocol" element={<Protocol />} />
-          <Route path="/genetics" element={<Genetics />} />
-          <Route path="/inquiry" element={<Inquiry />} />
-        </Routes>
+            {/* 🔗 Legacy Redirects & Direct Dog Modal Links */}
+            <Route path="/puppies" element={<Puppies />} />
+            <Route path="/puppies-for-sale" element={<Puppies />} />
+            <Route path="/puppies/:dogSlug" element={<Puppies />} />
+            <Route path="/french-bulldog-puppies-for-sale/:dogSlug" element={<Puppies />} />
+            <Route path="/studs" element={<Studs />} />
+            <Route path="/studs/:dogSlug" element={<Studs />} />
+            <Route path="/french-bulldog-stud-service/:dogSlug" element={<Studs />} />
+            <Route path="/blog" element={<Blog />} />
+            <Route path="/blog/:postSlug" element={<Blog />} />
+            <Route path="/journal" element={<Blog />} />
+            <Route path="/protocol" element={<Protocol />} />
+            <Route path="/genetics" element={<Genetics />} />
+            <Route path="/inquiry" element={<Inquiry />} />
+          </Routes>
+        </Suspense>
       </main>
       {!isStudioRoute && <Footer />}
     </div>

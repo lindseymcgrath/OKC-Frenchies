@@ -4,6 +4,19 @@ import SEO from '../components/SEO';
 import studsData from '../data/studs.json';
 import seoData from '../data/seo.json';
 
+const toAbsoluteStudUrl = (pathOrUrl: string): string => {
+  if (!pathOrUrl) return 'https://okcfrenchies.com/og/studs.jpg?v=6';
+  return pathOrUrl.startsWith('http')
+    ? pathOrUrl
+    : `https://okcfrenchies.com${pathOrUrl.startsWith('/') ? '' : '/'}${pathOrUrl}`;
+};
+
+const slugifyStud = (name: string): string =>
+  String(name || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
 const Studs: React.FC = () => {
   const studsSchema = [
     {
@@ -27,22 +40,28 @@ const Studs: React.FC = () => {
     {
       "@context": "https://schema.org",
       "@type": "ItemList",
-      "itemListElement": studsData.map((stud: any, index: number) => ({
-        "@type": "ListItem",
-        "position": index + 1,
-        "item": {
-          "@type": "Product",
-          "name": stud.name,
-          "image": stud.image,
-          "description": stud.description || `French Bulldog stud named ${stud.name}`,
-          "offers": {
-            "@type": "Offer",
-            "priceCurrency": "USD",
-            "price": (stud.price || "").replace(/[^0-9.]/g, '') || "0",
-            "availability": "https://schema.org/InStock"
+      "itemListElement": studsData.map((stud: any, index: number) => {
+        const numericPrice = Number((stud.price || '').replace(/[^0-9.]/g, ''));
+        const studUrl = `https://okcfrenchies.com/french-bulldog-stud-service/${slugifyStud(stud.name)}`;
+        return {
+          "@type": "ListItem",
+          "position": index + 1,
+          "item": {
+            "@type": "Product",
+            "name": stud.name,
+            "url": studUrl,
+            "image": toAbsoluteStudUrl(stud.image),
+            "description": stud.description || `French Bulldog stud named ${stud.name}`,
+            "offers": {
+              "@type": "Offer",
+              "url": studUrl,
+              "priceCurrency": "USD",
+              ...(numericPrice > 0 ? { "price": String(numericPrice) } : {}),
+              "availability": "https://schema.org/InStock"
+            }
           }
-        }
-      }))
+        };
+      })
     }
   ];
 

@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /social-studio
+Disallow: /admin/
+Disallow: /concepts/
+Disallow: /social-card-editor.html
 
 Sitemap: https://okcfrenchies.com/sitemap.xml

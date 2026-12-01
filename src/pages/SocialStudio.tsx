@@ -75,7 +75,7 @@ import {
 } from './socialStudioVideoExport';
 
 const DEFAULT_QUOTES: Record<string, string> = {
-  'phatty-patty': '"Our sweet Chocolate Tri Merle keeper—chunky, wrinkly, and staying right here at OKC Frenchies."',
+  'phatty-patty': '"Our sweet Chocolate Tri Merle girl—chunky, wrinkly, and ready to steal your heart."',
   jellyroll: '"Chocolate Tri Merle showstopper—thick bone, dreamy eyes, and elite Mini English structure."',
   shuffin: '"Fluffy, joyful, and always ready to steal your heart with one big smile."',
   alex: '"All ears, happy paws, and the sweetest little shadow you could ever ask for."',

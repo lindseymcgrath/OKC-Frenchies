@@ -2,60 +2,81 @@ import fs from 'fs';
 import path from 'path';
 
 const SITE_URL = 'https://okcfrenchies.com';
+const TODAY = new Date().toISOString().slice(0, 10);
+
+const slugify = (s) =>
+  String(s || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
 
 const STATIC_ROUTES = [
-  '/',
-  '/french-bulldog-puppies-for-sale',
-  '/french-bulldog-stud-service',
-  '/french-bulldog-coat-color-genetics',
-  '/french-bulldog-color-calculator',
-  '/french-bulldog-breeding-blog',
-  '/french-bulldog-breeding-protocol',
-  '/reproduction',
-  '/puppy-inquiry-form'
+  { path: '/', priority: '1.0', changefreq: 'daily' },
+  { path: '/french-bulldog-puppies-for-sale', priority: '0.95', changefreq: 'daily' },
+  { path: '/mini-english-bulldog-puppies-for-sale', priority: '0.95', changefreq: 'daily' },
+  { path: '/french-bulldog-stud-service', priority: '0.9', changefreq: 'weekly' },
+  { path: '/french-bulldog-coat-color-genetics', priority: '0.85', changefreq: 'weekly' },
+  { path: '/french-bulldog-breeding-protocol', priority: '0.85', changefreq: 'weekly' },
+  { path: '/reproduction', priority: '0.85', changefreq: 'weekly' },
+  { path: '/buyer-education', priority: '0.85', changefreq: 'weekly' },
+  { path: '/french-bulldog-breeding-blog', priority: '0.85', changefreq: 'weekly' },
+  { path: '/puppy-inquiry-form', priority: '0.8', changefreq: 'monthly' },
+  { path: '/application', priority: '0.8', changefreq: 'monthly' }
 ];
 
 async function generateSitemap() {
   console.log('Generating sitemap.xml...');
-  
+
   const puppiesDataPath = path.resolve(process.cwd(), 'src/data/puppies.json');
   const studsDataPath = path.resolve(process.cwd(), 'src/data/studs.json');
+  const blogDataPath = path.resolve(process.cwd(), 'src/data/blog.json');
 
-  let puppies = [];
-  let studs = [];
+  const puppies = fs.existsSync(puppiesDataPath)
+    ? JSON.parse(fs.readFileSync(puppiesDataPath, 'utf8'))
+    : [];
+  const studs = fs.existsSync(studsDataPath)
+    ? JSON.parse(fs.readFileSync(studsDataPath, 'utf8'))
+    : [];
+  const posts = fs.existsSync(blogDataPath)
+    ? JSON.parse(fs.readFileSync(blogDataPath, 'utf8'))
+    : [];
 
-  if (fs.existsSync(puppiesDataPath)) {
-      const puppiesData = JSON.parse(fs.readFileSync(puppiesDataPath, 'utf8'));
-      puppies = puppiesData.map(d => d.name.toLowerCase());
-  }
-
-  if (fs.existsSync(studsDataPath)) {
-      const studsData = JSON.parse(fs.readFileSync(studsDataPath, 'utf8'));
-      studs = studsData.map(d => d.name.toLowerCase());
-  }
-  
   let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
   xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
 
-  // 1. Add static base routes
-  STATIC_ROUTES.forEach(route => {
-    xml += `  <url>\n    <loc>${SITE_URL}${route}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>${route === '/' ? '1.0' : '0.8'}</priority>\n  </url>\n`;
+  const pushUrl = (loc, changefreq, priority) => {
+    xml += `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${TODAY}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>\n`;
+  };
+
+  STATIC_ROUTES.forEach((route) => {
+    pushUrl(`${SITE_URL}${route.path}`, route.changefreq, route.priority);
   });
 
-  // 2. Add Puppy dynamic routes
-  puppies.forEach(dog => {
-    // Both standard and legacy paths support ?dog=
-    const url = `${SITE_URL}/french-bulldog-puppies-for-sale?dog=${encodeURIComponent(dog)}`;
-    xml += `  <url>\n    <loc>${url}</loc>\n    <changefreq>daily</changefreq>\n    <priority>0.9</priority>\n  </url>\n`;
+  puppies.forEach((dog) => {
+    const slug = slugify(dog.name);
+    if (!slug) return;
+    const isMini = String(dog.breed || '').toLowerCase().includes('mini');
+    const base = isMini
+      ? '/mini-english-bulldog-puppies-for-sale'
+      : '/french-bulldog-puppies-for-sale';
+    const statusLower = String(dog.status || '').toLowerCase();
+    const isActive = statusLower === 'available' || statusLower === 'pending';
+    pushUrl(`${SITE_URL}${base}/${slug}`, isActive ? 'daily' : 'weekly', isActive ? '0.9' : '0.6');
   });
 
-  // 3. Add Stud dynamic routes
-  studs.forEach(dog => {
-    const url = `${SITE_URL}/french-bulldog-stud-service?dog=${encodeURIComponent(dog)}`;
-    xml += `  <url>\n    <loc>${url}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.9</priority>\n  </url>\n`;
+  studs.forEach((dog) => {
+    const slug = slugify(dog.name);
+    if (!slug) return;
+    pushUrl(`${SITE_URL}/french-bulldog-stud-service/${slug}`, 'weekly', '0.85');
   });
 
-  xml += `</urlset>`;
+  posts.forEach((post) => {
+    const slug = String(post.id || slugify(post.title)).toLowerCase();
+    if (!slug) return;
+    pushUrl(`${SITE_URL}/french-bulldog-breeding-blog/${encodeURIComponent(slug)}`, 'monthly', '0.8');
+  });
+
+  xml += `</urlset>\n`;
 
   const publicDir = path.join(process.cwd(), 'public');
   if (!fs.existsSync(publicDir)) {
@@ -64,7 +85,8 @@ async function generateSitemap() {
 
   const dest = path.join(publicDir, 'sitemap.xml');
   fs.writeFileSync(dest, xml);
-  console.log(`Success! Sitemap generated at ${dest} with ${STATIC_ROUTES.length + puppies.length + studs.length} URLs.`);
+  const totalUrls = STATIC_ROUTES.length + puppies.length + studs.length + posts.length;
+  console.log(`Success! Sitemap generated at ${dest} with ${totalUrls} URLs.`);
 }
 
 generateSitemap();

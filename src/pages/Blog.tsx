@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowUpRight, BookOpen, Loader2, X, Calendar, ChevronRight } from 'lucide-react';
 import SEO from '../components/SEO';
 import blogData from '../data/blog.json';
@@ -31,15 +31,17 @@ interface BlogPost {
 }
 
 const Blog: React.FC = () => {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const { postSlug } = useParams<{ postSlug?: string }>();
+  const [searchParams] = useSearchParams();
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
 
   useEffect(() => {
-    const postParam = searchParams.get('post');
+    const postParam = postSlug || searchParams.get('post');
     if (posts.length > 0 && postParam) {
-      const postIdOrName = postParam.toLowerCase();
+      const postIdOrName = decodeURIComponent(postParam).toLowerCase();
       const foundPost = posts.find(
         (p) => p.id.toLowerCase() === postIdOrName || p.title.toLowerCase() === postIdOrName
       );
@@ -49,23 +51,19 @@ const Blog: React.FC = () => {
     } else if (!postParam && selectedPost) {
       setSelectedPost(null);
     }
-  }, [posts, searchParams]);
+  }, [posts, postSlug, searchParams]);
 
   const openPost = (post: BlogPost, updateUrl = true) => {
     setSelectedPost(post);
     if (updateUrl) {
-      const newParams = new URLSearchParams(searchParams);
-      newParams.set('post', post.id.toLowerCase());
-      setSearchParams(newParams);
+      navigate(`/french-bulldog-breeding-blog/${encodeURIComponent(post.id.toLowerCase())}`);
     }
   };
 
   const closePost = (e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
     setSelectedPost(null);
-    const newParams = new URLSearchParams(searchParams);
-    newParams.delete('post');
-    setSearchParams(newParams, { replace: true });
+    navigate('/french-bulldog-breeding-blog', { replace: true });
   };
 
   useEffect(() => {
@@ -257,19 +255,42 @@ const Blog: React.FC = () => {
             <SEO
               title={`${selectedPost.title} | OKC Frenchies Journal`}
               description={selectedPost.summary || `Read ${selectedPost.title} on the OKC Frenchies Journal.`}
-              image={selectedPost.image}
-              schema={{
-                '@context': 'https://schema.org',
-                '@type': 'BlogPosting',
-                headline: selectedPost.title,
-                image: selectedPost.image,
-                datePublished: selectedPost.date,
-                author: {
-                  '@type': 'Organization',
-                  name: 'OKC Frenchies'
+              image={selectedPost.image || 'https://okcfrenchies.com/og/blog.jpg?v=6'}
+              url={`https://okcfrenchies.com/french-bulldog-breeding-blog/${selectedPost.id}`}
+              type="article"
+              schema={[
+                {
+                  '@context': 'https://schema.org',
+                  '@type': 'BlogPosting',
+                  headline: selectedPost.title,
+                  image: selectedPost.image
+                    ? selectedPost.image.startsWith('http')
+                      ? selectedPost.image
+                      : `https://okcfrenchies.com${selectedPost.image}`
+                    : 'https://okcfrenchies.com/og/blog.jpg?v=6',
+                  datePublished: selectedPost.date,
+                  mainEntityOfPage: `https://okcfrenchies.com/french-bulldog-breeding-blog/${selectedPost.id}`,
+                  author: {
+                    '@type': 'Person',
+                    name: 'Lindsey Steward'
+                  },
+                  publisher: {
+                    '@type': 'Organization',
+                    name: 'OKC Frenchies',
+                    url: 'https://okcfrenchies.com'
+                  },
+                  description: selectedPost.summary
                 },
-                description: selectedPost.summary
-              }}
+                {
+                  '@context': 'https://schema.org',
+                  '@type': 'BreadcrumbList',
+                  itemListElement: [
+                    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://okcfrenchies.com/' },
+                    { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://okcfrenchies.com/french-bulldog-breeding-blog' },
+                    { '@type': 'ListItem', position: 3, name: selectedPost.title, item: `https://okcfrenchies.com/french-bulldog-breeding-blog/${selectedPost.id}` }
+                  ]
+                }
+              ]}
             />
 
             <div

@@ -40,13 +40,14 @@ const getGardenBadge = (dog: DogItem): string => {
     return '⏳ Pending / Reserved';
   }
   const nameLower = dog.name.toLowerCase();
-  if (nameLower === 'phatty patty') return '👑 Keeper • Chocolate Tri Merle';
+  if (nameLower === 'phatty patty') return '✨ Chocolate Tri Merle Girl';
   if (nameLower === 'jellyroll') return '🤝 Retained / Co-Own';
   if (nameLower === 'alice') return '✨ Super Tiny Pocket Princess';
   if (nameLower === 'arya') return '✨ Compact Wrinkle Queen';
   if (nameLower === 'brew') return '✨ Sleepy Sweetheart • Merle';
   if (nameLower === 'bean') return '✨ Lilac Tri Cuddle Bug';
   if (nameLower === 'biscotti') return '✨ Sweet Chocolate Tri';
+  if (nameLower === 'brulee') return '✨ Sweet Lilac Tri';
   if (nameLower === 'alex') return '✨ Visual Fluffy Gentleman';
   if (nameLower === 'shuffin') return '✨ One-of-a-Kind Floodle';
 
@@ -61,14 +62,14 @@ const getGardenBadge = (dog: DogItem): string => {
 const FEATURED_ORDER = [
   'alice',
   'arya',
-  'brew',
+  'phatty patty',
   'bean',
   'biscotti',
+  'brulee',
   'alex',
   'shuffin',
-  'brulee',
-  'jellyroll',
-  'phatty patty'
+  'brew',
+  'jellyroll'
 ];
 
 const Hero: React.FC = () => {

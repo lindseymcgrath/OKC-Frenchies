@@ -36,15 +36,69 @@ const Home: React.FC = () => {
     {
       "@context": "https://schema.org",
       "@type": "LocalBusiness",
+      "@id": "https://okcfrenchies.com/#localbusiness",
       "name": "OKC Frenchies",
+      "description": "Health-tested French Bulldog and Mini English Bulldog puppies & stud service raised underfoot in our Oklahoma City home on a raw diet + bovine plasma, with Flight Nanny delivery nationwide.",
       "image": "https://okcfrenchies.com/IMG_3894.png",
       "url": "https://okcfrenchies.com",
+      "telephone": "+1-405-300-8482",
+      "email": "info@okcfrenchies.com",
+      "priceRange": "$$$",
+      "areaServed": [
+        "Oklahoma City, OK",
+        "Edmond, OK",
+        "Norman, OK",
+        "Tulsa, OK",
+        "Dallas-Fort Worth, TX",
+        "United States"
+      ],
+      "sameAs": [
+        "https://www.instagram.com/okcfrenchies"
+      ],
       "address": {
         "@type": "PostalAddress",
         "addressLocality": "Oklahoma City",
         "addressRegion": "OK",
         "addressCountry": "US"
       }
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Are OKC Frenchies French Bulldog and Mini English Bulldog puppies health-tested?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Every OKC Frenchies breeding pair undergoes comprehensive 6-panel genetic health testing, and puppies are raised underfoot inside our Oklahoma City home on a raw diet fortified with clinical bovine plasma."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do you breed both French Bulldogs and Mini English Bulldogs?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Alongside rare French Bulldogs (Fluffy, Floodle, Big Rope, Lilac, Isabella & Pink carriers), we raise Chocolate Tri Merle, Lilac Tri Merle, and Lilac Tri Mini English Bulldog puppies."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do you offer Flight Nanny nationwide delivery outside Oklahoma City?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Puppies can be picked up locally in Oklahoma City or hand-delivered in-cabin nationwide via our trusted Flight Nanny service, with stud semen shipped same-day to major airports."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can we meet a puppy live on FaceTime before placing a deposit?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Text Lindsey or Eric at 405.300.8482 to schedule a live FaceTime video meet-and-greet with any available French Bulldog or Mini English Bulldog puppy."
+          }
+        }
+      ]
     }
   ];
 
@@ -53,6 +107,7 @@ const Home: React.FC = () => {
       <SEO 
         title={seoData.Home.title}
         description={seoData.Home.description}
+        url="https://okcfrenchies.com/"
         schema={homeSchema} 
       />
       <Hero />
