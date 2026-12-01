@@ -48,6 +48,15 @@ const dogCanonicalUrl = (dog) => {
   return `${base}/${slug}`;
 };
 
+const toIsoDate = (raw) => {
+  if (!raw) return '2026-11-30';
+  const s = String(raw);
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  const mdy = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (mdy) return `${mdy[3]}-${mdy[1].padStart(2, '0')}-${mdy[2].padStart(2, '0')}`;
+  return s;
+};
+
 const safeJsonLdScript = (schemas) =>
   `<script type="application/ld+json" data-ssr-seo="true">${JSON.stringify(schemas).replace(/<\//g, '<\\/')}</script>`;
 
@@ -383,13 +392,15 @@ const buildJsonLd = ({ pathname, canonical, title, description, matchedDog, matc
       }
     });
   } else if (matchedPost) {
+    const isoDate = toIsoDate(matchedPost.date);
     schemas.push({
       '@context': 'https://schema.org',
       '@type': 'BlogPosting',
       headline: matchedPost.title,
       description: matchedPost.summary || description,
       image: toAbsoluteUrl(matchedPost.image || `/og/blog.jpg?${OG_VER}`),
-      datePublished: matchedPost.date,
+      datePublished: isoDate,
+      dateModified: isoDate,
       mainEntityOfPage: canonical,
       author: { '@type': 'Person', name: 'Lindsey Steward' },
       publisher: { '@type': 'Organization', name: 'OKC Frenchies', url: SITE_URL }
