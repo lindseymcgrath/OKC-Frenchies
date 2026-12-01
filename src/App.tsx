@@ -32,6 +32,7 @@ import Application from './pages/Application';
 import BuyerEducation from './pages/BuyerEducation';
 import BreedComparison from './pages/BreedComparison';
 import DeliveryAreas from './pages/DeliveryAreas';
+import LeaveReview from './pages/LeaveReview';
 
 const SocialStudio = lazy(() => import('./pages/SocialStudio'));
 const ReproductionLab = lazy(() => import('./pages/ReproductionLab'));
@@ -89,6 +90,9 @@ const AppShell: React.FC = () => {
             <Route path="/flight-nanny-delivery" element={<DeliveryAreas />} />
             <Route path="/oklahoma-city-bulldog-breeder" element={<DeliveryAreas />} />
             <Route path="/nationwide-puppy-delivery" element={<DeliveryAreas />} />
+            <Route path="/reviews" element={<LeaveReview />} />
+            <Route path="/review" element={<LeaveReview />} />
+            <Route path="/leave-a-review" element={<LeaveReview />} />
             <Route path="/application" element={<Application />} />
             <Route path="/puppy-inquiry-form" element={<Inquiry />} />
             <Route path="/social-studio" element={<SocialStudio />} />

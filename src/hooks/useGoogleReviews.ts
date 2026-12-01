@@ -17,10 +17,12 @@ export interface GoogleReviewsState {
   loading: boolean;
   live: boolean;
   configured: boolean;
+  placeId?: string;
   businessName: string;
   rating: number;
   totalReviews: number;
   googleMapsUrl: string;
+  writeReviewUrl: string;
   reviews: GoogleReviewItem[];
   message?: string;
   refresh: () => void;
@@ -31,8 +33,13 @@ interface CachedPayload {
   data: Omit<GoogleReviewsState, 'loading' | 'refresh'>;
 }
 
-const SESSION_CACHE_PREFIX = 'okcfrenchies_google_reviews_v1_';
+const SESSION_CACHE_PREFIX = 'okcfrenchies_google_reviews_v2_';
 const CLIENT_CACHE_TTL_MS = 15 * 60 * 1000;
+
+const defaultMapsUrl = (brand: GoogleReviewsBrand): string =>
+  brand === 'okc-frenchies'
+    ? 'https://www.google.com/maps/search/?api=1&query=OKC+Frenchies+Oklahoma+City+OK'
+    : 'https://www.google.com/maps/search/?api=1&query=Raw+%26+Paw+Co+2150+S+Douglas+Blvd+Midwest+City+OK';
 
 const readSessionCache = (brand: GoogleReviewsBrand): CachedPayload['data'] | null => {
   try {
@@ -64,6 +71,7 @@ const writeSessionCache = (
 
 export function useGoogleReviews(brand: GoogleReviewsBrand): GoogleReviewsState {
   const initialCached = readSessionCache(brand);
+  const fallbackUrl = defaultMapsUrl(brand);
   const [state, setState] = useState<Omit<GoogleReviewsState, 'refresh'>>(() =>
     initialCached
       ? { ...initialCached, loading: false }
@@ -74,10 +82,8 @@ export function useGoogleReviews(brand: GoogleReviewsBrand): GoogleReviewsState 
           businessName: brand === 'okc-frenchies' ? 'OKC Frenchies' : 'Raw & Paw Co.',
           rating: 5.0,
           totalReviews: brand === 'raw-and-paw' ? 42 : 0,
-          googleMapsUrl:
-            brand === 'okc-frenchies'
-              ? 'https://www.google.com/maps/search/?api=1&query=OKC+Frenchies+Oklahoma+City+OK'
-              : 'https://www.google.com/maps/search/?api=1&query=Raw+%26+Paw+Co+2150+S+Douglas+Blvd+Midwest+City+OK',
+          googleMapsUrl: fallbackUrl,
+          writeReviewUrl: fallbackUrl,
           reviews: []
         }
   );
@@ -107,17 +113,19 @@ export function useGoogleReviews(brand: GoogleReviewsBrand): GoogleReviewsState 
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
       .then((data) => {
         if (cancelled) return;
+        const resolvedMapsUrl = String(data?.googleMapsUrl || '') || defaultMapsUrl(brand);
+        const resolvedWriteUrl = String(data?.writeReviewUrl || '') || resolvedMapsUrl;
         const next: CachedPayload['data'] = {
           live: Boolean(data?.live),
           configured: Boolean(data?.configured),
+          ...(data?.placeId ? { placeId: String(data.placeId) } : {}),
           businessName:
             String(data?.businessName || '') ||
             (brand === 'okc-frenchies' ? 'OKC Frenchies' : 'Raw & Paw Co.'),
           rating: Number(data?.rating) || 5.0,
           totalReviews: Number(data?.totalReviews) || 0,
-          googleMapsUrl:
-            String(data?.googleMapsUrl || '') ||
-            'https://www.google.com/maps/search/?api=1&query=Raw+%26+Paw+Co+2150+S+Douglas+Blvd+Midwest+City+OK',
+          googleMapsUrl: resolvedMapsUrl,
+          writeReviewUrl: resolvedWriteUrl,
           reviews: Array.isArray(data?.reviews) ? data.reviews : [],
           message: typeof data?.message === 'string' ? data.message : undefined
         };

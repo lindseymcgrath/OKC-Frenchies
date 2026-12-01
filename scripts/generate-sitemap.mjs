@@ -21,6 +21,7 @@ const STATIC_ROUTES = [
   { path: '/buyer-education', priority: '0.85', changefreq: 'weekly' },
   { path: '/french-bulldog-vs-mini-english-bulldog', priority: '0.9', changefreq: 'monthly' },
   { path: '/flight-nanny-delivery', priority: '0.9', changefreq: 'monthly' },
+  { path: '/reviews', priority: '0.8', changefreq: 'weekly' },
   { path: '/french-bulldog-breeding-blog', priority: '0.85', changefreq: 'weekly' },
   { path: '/puppy-inquiry-form', priority: '0.8', changefreq: 'monthly' },
   { path: '/application', priority: '0.8', changefreq: 'monthly' }

@@ -51,6 +51,11 @@ const Footer: React.FC = () => {
                   OKC Pickup &amp; Flight Nanny
                 </Link>
               </li>
+              <li>
+                <Link to="/reviews" className="hover:text-[#D46A4E] transition-colors">
+                  Reviews &amp; Leave a Review
+                </Link>
+              </li>
             </ul>
           </div>
 

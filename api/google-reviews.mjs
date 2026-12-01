@@ -191,6 +191,19 @@ const normalizeLegacyReviews = (result, fallbackMapsUrl) => {
     .filter(Boolean);
 };
 
+const resolveWriteReviewUrl = (brand, placeId, fallbackMapsUrl, envSource) => {
+  const explicitUrl =
+    brand === 'okc-frenchies'
+      ? readEnv(envSource, 'GOOGLE_REVIEW_URL_OKC_FRENCHIES', 'VITE_OKC_GOOGLE_REVIEW_URL')
+      : readEnv(envSource, 'GOOGLE_REVIEW_URL_RAW_PAW', 'VITE_RAW_PAW_GOOGLE_REVIEW_URL');
+  if (explicitUrl) return explicitUrl;
+  const cleanId = String(placeId || '').replace(/^places\//, '').trim();
+  if (cleanId) {
+    return `https://search.google.com/local/writereview?placeid=${encodeURIComponent(cleanId)}`;
+  }
+  return fallbackMapsUrl;
+};
+
 /**
  * Fetches live Google Places reviews for `raw-and-paw` or `okc-frenchies`,
  * caching results for 1 hour and falling back cleanly when credentials are absent.
@@ -199,6 +212,7 @@ export async function fetchGoogleReviewsPayload(queryParams = {}, envSource = pr
   const brand = normalizeBrand(queryParams.brand);
   const forceRefresh = queryParams.refresh === '1' || queryParams.refresh === 'true';
   const meta = BRAND_DEFAULTS[brand];
+  const explicitPlaceId = resolveExplicitPlaceId(brand, envSource);
   const apiKey = readEnv(
     envSource,
     'GOOGLE_PLACES_API_KEY',
@@ -216,17 +230,19 @@ export async function fetchGoogleReviewsPayload(queryParams = {}, envSource = pr
       configured: false,
       live: false,
       brand,
+      ...(explicitPlaceId ? { placeId: explicitPlaceId.replace(/^places\//, '') } : {}),
       businessName: meta.businessName,
       rating: meta.fallbackRating,
       totalReviews: meta.fallbackTotalReviews,
       googleMapsUrl: meta.googleMapsUrl,
+      writeReviewUrl: resolveWriteReviewUrl(brand, explicitPlaceId, meta.googleMapsUrl, envSource),
       reviews: VERIFIED_FALLBACK_REVIEWS[brand],
       message:
         'Set GOOGLE_PLACES_API_KEY in .env.local or Vercel Environment Variables to auto-sync live Google Reviews.'
     };
   }
 
-  const placeId = resolveExplicitPlaceId(brand, envSource) || (await findPlaceId(brand, apiKey));
+  const placeId = explicitPlaceId || (await findPlaceId(brand, apiKey));
   if (!placeId) {
     return {
       configured: true,
@@ -236,6 +252,7 @@ export async function fetchGoogleReviewsPayload(queryParams = {}, envSource = pr
       rating: meta.fallbackRating,
       totalReviews: meta.fallbackTotalReviews,
       googleMapsUrl: meta.googleMapsUrl,
+      writeReviewUrl: resolveWriteReviewUrl(brand, '', meta.googleMapsUrl, envSource),
       reviews: VERIFIED_FALLBACK_REVIEWS[brand],
       message:
         brand === 'okc-frenchies'
@@ -260,6 +277,7 @@ export async function fetchGoogleReviewsPayload(queryParams = {}, envSource = pr
     if (v1Resp.ok) {
       const place = await v1Resp.json();
       const reviews = normalizeV1Reviews(place, meta.googleMapsUrl);
+      const mapsUrl = place?.googleMapsUri || meta.googleMapsUrl;
       const payload = {
         configured: true,
         live: true,
@@ -268,7 +286,8 @@ export async function fetchGoogleReviewsPayload(queryParams = {}, envSource = pr
         businessName: place?.displayName?.text || meta.businessName,
         rating: Number(place?.rating) || meta.fallbackRating,
         totalReviews: Number(place?.userRatingCount) || reviews.length || meta.fallbackTotalReviews,
-        googleMapsUrl: place?.googleMapsUri || meta.googleMapsUrl,
+        googleMapsUrl: mapsUrl,
+        writeReviewUrl: resolveWriteReviewUrl(brand, cleanPlaceId, mapsUrl, envSource),
         reviews: reviews.length > 0 ? reviews : VERIFIED_FALLBACK_REVIEWS[brand],
         fetchedAt: new Date().toISOString()
       };
@@ -292,16 +311,19 @@ export async function fetchGoogleReviewsPayload(queryParams = {}, envSource = pr
       if (data?.status === 'OK' && data?.result) {
         const result = data.result;
         const reviews = normalizeLegacyReviews(result, meta.googleMapsUrl);
+        const mapsUrl = result?.url || meta.googleMapsUrl;
+        const cleanId = placeId.replace(/^places\//, '');
         const payload = {
           configured: true,
           live: true,
           brand,
-          placeId,
+          placeId: cleanId,
           businessName: result?.name || meta.businessName,
           rating: Number(result?.rating) || meta.fallbackRating,
           totalReviews:
             Number(result?.user_ratings_total) || reviews.length || meta.fallbackTotalReviews,
-          googleMapsUrl: result?.url || meta.googleMapsUrl,
+          googleMapsUrl: mapsUrl,
+          writeReviewUrl: resolveWriteReviewUrl(brand, cleanId, mapsUrl, envSource),
           reviews: reviews.length > 0 ? reviews : VERIFIED_FALLBACK_REVIEWS[brand],
           fetchedAt: new Date().toISOString()
         };
@@ -317,11 +339,12 @@ export async function fetchGoogleReviewsPayload(queryParams = {}, envSource = pr
     configured: true,
     live: false,
     brand,
-    placeId,
+    placeId: placeId.replace(/^places\//, ''),
     businessName: meta.businessName,
     rating: meta.fallbackRating,
     totalReviews: meta.fallbackTotalReviews,
     googleMapsUrl: meta.googleMapsUrl,
+    writeReviewUrl: resolveWriteReviewUrl(brand, placeId, meta.googleMapsUrl, envSource),
     reviews: VERIFIED_FALLBACK_REVIEWS[brand],
     message: 'Google Places API request failed; serving verified snapshot.'
   };
@@ -347,6 +370,12 @@ export default async function handler(req, res) {
       rating: BRAND_DEFAULTS['raw-and-paw'].fallbackRating,
       totalReviews: BRAND_DEFAULTS['raw-and-paw'].fallbackTotalReviews,
       googleMapsUrl: BRAND_DEFAULTS['raw-and-paw'].googleMapsUrl,
+      writeReviewUrl: resolveWriteReviewUrl(
+        'raw-and-paw',
+        '',
+        BRAND_DEFAULTS['raw-and-paw'].googleMapsUrl,
+        process.env
+      ),
       reviews: VERIFIED_FALLBACK_REVIEWS['raw-and-paw'],
       message: err?.message || 'Unable to fetch Google Reviews'
     });

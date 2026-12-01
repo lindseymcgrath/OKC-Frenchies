@@ -30,6 +30,9 @@ interface DogItem {
 // Helper to give each puppy a warm badge without altering src/data/puppies.json
 const getGardenBadge = (dog: DogItem): string => {
   const statusLower = (dog.status || '').toLowerCase();
+  if (statusLower === 'sold') {
+    return '❤️ SOLD • Found Home';
+  }
   if (statusLower.includes('keeper')) {
     return '👑 Keeper • Retained';
   }
@@ -72,6 +75,13 @@ const FEATURED_ORDER = [
   'jellyroll'
 ];
 
+const getStatusSortRank = (status?: string): number => {
+  const s = (status || 'available').toLowerCase();
+  if (s === 'available' || s === 'pending') return 0;
+  if (s.includes('keeper') || s.includes('retained') || s.includes('co-own')) return 1;
+  return 2;
+};
+
 const Hero: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -88,20 +98,11 @@ const Hero: React.FC = () => {
   const [copiedDogLink, setCopiedDogLink] = useState<boolean>(false);
   const [lightboxPhoto, setLightboxPhoto] = useState<{ url: string; caption: string } | null>(null);
 
-  // Filter active puppies directly from src/data/puppies.json
-  const activePuppies = useMemo(() => {
-    const available = (puppiesData as DogItem[]).filter((d) => {
-      const s = (d.status || 'available').toLowerCase();
-      return (
-        s === 'available' ||
-        s === 'pending' ||
-        s.includes('keeper') ||
-        s.includes('retained') ||
-        s.includes('co-own')
-      );
-    });
-
-    return [...available].sort((a, b) => {
+  // Include all puppies (available, retained/co-own, and sold alumni) ordered with available first
+  const allPuppies = useMemo(() => {
+    return [...(puppiesData as DogItem[])].sort((a, b) => {
+      const rankDiff = getStatusSortRank(a.status) - getStatusSortRank(b.status);
+      if (rankDiff !== 0) return rankDiff;
       const idxA = FEATURED_ORDER.indexOf(a.name.toLowerCase());
       const idxB = FEATURED_ORDER.indexOf(b.name.toLowerCase());
       if (idxA !== -1 && idxB !== -1) return idxA - idxB;
@@ -113,17 +114,17 @@ const Hero: React.FC = () => {
 
   const breeds = useMemo(() => {
     const counts: Record<string, number> = {};
-    for (const p of activePuppies) {
+    for (const p of allPuppies) {
       const b = p.breed || 'French Bulldog';
       counts[b] = (counts[b] || 0) + 1;
     }
     return counts;
-  }, [activePuppies]);
+  }, [allPuppies]);
 
   const filteredPuppies = useMemo(() => {
-    if (activeBreed === 'All') return activePuppies;
-    return activePuppies.filter((p) => (p.breed || 'French Bulldog') === activeBreed);
-  }, [activePuppies, activeBreed]);
+    if (activeBreed === 'All') return allPuppies;
+    return allPuppies.filter((p) => (p.breed || 'French Bulldog') === activeBreed);
+  }, [allPuppies, activeBreed]);
 
   const studs = useMemo(() => (studsData as DogItem[]).slice(0, 4), []);
 
@@ -204,7 +205,7 @@ const Hero: React.FC = () => {
 
           <div className="lg:col-span-5 flex flex-col lg:items-end gap-4">
             <p className="font-sans text-[#5C6B63] text-[15px] lg:text-right max-w-md leading-relaxed">
-              Every available puppy is right here on the front page — click the photo numbers on any card to flip through their newest portraits, or tap a puppy for full DNA details.
+              Browse our available puppies and recently placed alumni right here on the front page — click the photo numbers on any card to flip through their portraits, or tap a puppy for full DNA details.
             </p>
 
             {/* Breed Filter Pills */}
@@ -217,7 +218,7 @@ const Hero: React.FC = () => {
                     : 'bg-white text-[#1C2621] border-[#DCD6C8] hover:border-[#2E5A44]'
                 }`}
               >
-                All Puppies ({activePuppies.length})
+                All Puppies ({allPuppies.length})
               </button>
               {Object.entries(breeds).map(([breedName, count]) => (
                 <button
@@ -334,7 +335,13 @@ const Hero: React.FC = () => {
             const photos = imageMedia.length > 0 ? imageMedia.map((m) => m.url) : [dog.image];
             const currentIdx = cardPhotoIndex[dog.id] || 0;
             const currentSrc = photos[currentIdx] || dog.image;
-            const isPending = dog.status && dog.status.toLowerCase() === 'pending';
+            const statusLower = (dog.status || '').toLowerCase();
+            const isSold = statusLower === 'sold';
+            const isPending = statusLower === 'pending';
+            const isParentOrLitterPhoto =
+              currentSrc.includes('cafecito') ||
+              currentSrc.includes('poppi.webp') ||
+              currentSrc.includes('poppi-litter');
 
             return (
               <div
@@ -347,8 +354,17 @@ const Hero: React.FC = () => {
                   <img
                     src={currentSrc}
                     alt={dog.altText || `${dog.name} - ${dog.dna} ${dog.breed}`}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className={
+                      isSold
+                        ? 'w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500'
+                        : 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-500'
+                    }
                   />
+                  {isSold && !isParentOrLitterPhoto && (
+                    <span className="absolute top-4 left-1/2 -translate-x-1/2 whitespace-nowrap bg-[#B84A39]/95 text-white border border-white/30 font-sans font-extrabold text-[11px] uppercase tracking-[0.14em] px-4 py-1 rounded-full shadow-md pointer-events-none z-10">
+                      SOLD
+                    </span>
+                  )}
                   {currentSrc.includes('cafecito') && (
                     <span className="absolute top-4 left-1/2 -translate-x-1/2 whitespace-nowrap bg-[#3B2B23]/90 text-[#F4D37E] font-sans font-extrabold text-[11px] px-3 py-1 rounded-full shadow-md pointer-events-none">
                       Sire: Cafecito (@bulldogcartelsd)
@@ -398,7 +414,9 @@ const Hero: React.FC = () => {
                 <div className="relative z-10 -mt-3.5 mb-1">
                   <span
                     className={`inline-block font-sans font-bold text-[12px] px-3.5 py-1 rounded-full shadow-xs ${
-                      isPending
+                      isSold
+                        ? 'bg-[#B84A39] text-white'
+                        : isPending
                         ? 'bg-[#E8DFC8] text-[#5C533E]'
                         : 'bg-[#F4D37E] text-[#1C2621]'
                     }`}
@@ -445,18 +463,28 @@ const Hero: React.FC = () => {
 
                 {/* Price & Action Footer */}
                 <div className="mt-auto pt-3 px-2 border-t border-[#F0ECE1] flex items-center justify-between">
-                  <span className="font-sans font-extrabold text-[18px] text-[#D46A4E]">
-                    {dog.price}
-                  </span>
+                  {isSold ? (
+                    <span className="font-sans font-extrabold text-[15px] uppercase tracking-wider text-[#B84A39]">
+                      Sold
+                    </span>
+                  ) : (
+                    <span className="font-sans font-extrabold text-[18px] text-[#D46A4E]">
+                      {dog.price}
+                    </span>
+                  )}
                   <button
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       openDogModal(dog, currentIdx);
                     }}
-                    className="bg-[#E3EFE8] hover:bg-[#2E5A44] text-[#2E5A44] hover:text-white font-sans font-bold text-[13px] px-4 py-2 rounded-full transition-colors cursor-pointer"
+                    className={`font-sans font-bold text-[13px] px-4 py-2 rounded-full transition-colors cursor-pointer ${
+                      isSold
+                        ? 'bg-[#F0ECE1] hover:bg-[#1C2621] text-[#5C6B63] hover:text-white'
+                        : 'bg-[#E3EFE8] hover:bg-[#2E5A44] text-[#2E5A44] hover:text-white'
+                    }`}
                   >
-                    Inquire →
+                    {isSold ? 'View Details →' : 'Inquire →'}
                   </button>
                 </div>
               </div>
@@ -696,118 +724,137 @@ const Hero: React.FC = () => {
             </div>
 
             {/* Right: Puppy Details & Inquiry Button */}
-            <div className="w-full md:w-2/5 p-6 sm:p-8 overflow-y-auto flex flex-col bg-white">
-              <div className="flex items-center gap-2 mb-3">
-                <span className="bg-[#E3EFE8] text-[#2E5A44] font-sans font-bold text-xs px-3 py-1 rounded-full">
-                  {selectedDog.status || selectedDog.type}
-                </span>
-                <span className="text-xs font-bold text-[#5C6B63] uppercase tracking-wider">
-                  {selectedDog.breed}
-                </span>
-              </div>
-
-              <h2 className="font-display text-4xl font-bold text-[#1C2621] flex items-center gap-2">
-                {selectedDog.name}
-                {selectedDog.gender === 'Male' && (
-                  <span className="text-[#2B6CB0] text-2xl font-sans">♂</span>
-                )}
-                {selectedDog.gender === 'Female' && (
-                  <span className="text-[#C5306C] text-2xl font-sans">♀</span>
-                )}
-              </h2>
-
-              <p className="font-sans text-[#5C6B63] text-sm leading-relaxed mt-3 mb-6">
-                {selectedDog.description || `${selectedDog.name} is an adorable ${selectedDog.dna} ${selectedDog.breed}.`}
-              </p>
-
-              <div className="space-y-3 bg-[#F6F4EE] p-4 rounded-2xl border border-[#EAE5D9] mb-6">
-                <div>
-                  <span className="block text-[11px] font-bold uppercase tracking-wider text-[#5C6B63]">
-                    Coat &amp; Phenotype
-                  </span>
-                  <span className="font-sans font-bold text-sm text-[#2E5A44]">
-                    {selectedDog.dna}
-                  </span>
-                </div>
-
-                {selectedDog.dna_technical && (
-                  <div className="pt-2 border-t border-[#E2DDD2]">
-                    <span className="block text-[11px] font-bold uppercase tracking-wider text-[#5C6B63]">
-                      DNA Loci Sequence
+            {(() => {
+              const selectedIsSold = (selectedDog.status || '').toLowerCase() === 'sold';
+              return (
+                <div className="w-full md:w-2/5 p-6 sm:p-8 overflow-y-auto flex flex-col bg-white">
+                  <div className="flex items-center gap-2 mb-3">
+                    <span
+                      className={`font-sans font-bold text-xs px-3 py-1 rounded-full ${
+                        selectedIsSold
+                          ? 'bg-[#FDECE8] text-[#B84A39]'
+                          : 'bg-[#E3EFE8] text-[#2E5A44]'
+                      }`}
+                    >
+                      {selectedDog.status || selectedDog.type}
                     </span>
-                    <span className="font-mono text-xs text-[#1C2621]">
-                      {selectedDog.dna_technical}
+                    <span className="text-xs font-bold text-[#5C6B63] uppercase tracking-wider">
+                      {selectedDog.breed}
                     </span>
                   </div>
-                )}
 
-                <div className="pt-2 border-t border-[#E2DDD2] flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#5C6B63]">
-                    {selectedDog.type === 'Stud' ? 'Stud Fee' : 'Price'}
-                  </span>
-                  <span className="font-display font-bold text-2xl text-[#D46A4E]">
-                    {selectedDog.price}
-                  </span>
+                  <h2 className="font-display text-4xl font-bold text-[#1C2621] flex items-center gap-2">
+                    {selectedDog.name}
+                    {selectedDog.gender === 'Male' && (
+                      <span className="text-[#2B6CB0] text-2xl font-sans">♂</span>
+                    )}
+                    {selectedDog.gender === 'Female' && (
+                      <span className="text-[#C5306C] text-2xl font-sans">♀</span>
+                    )}
+                  </h2>
+
+                  <p className="font-sans text-[#5C6B63] text-sm leading-relaxed mt-3 mb-6">
+                    {selectedDog.description || `${selectedDog.name} is an adorable ${selectedDog.dna} ${selectedDog.breed}.`}
+                  </p>
+
+                  <div className="space-y-3 bg-[#F6F4EE] p-4 rounded-2xl border border-[#EAE5D9] mb-6">
+                    <div>
+                      <span className="block text-[11px] font-bold uppercase tracking-wider text-[#5C6B63]">
+                        Coat &amp; Phenotype
+                      </span>
+                      <span className="font-sans font-bold text-sm text-[#2E5A44]">
+                        {selectedDog.dna}
+                      </span>
+                    </div>
+
+                    {selectedDog.dna_technical && (
+                      <div className="pt-2 border-t border-[#E2DDD2]">
+                        <span className="block text-[11px] font-bold uppercase tracking-wider text-[#5C6B63]">
+                          DNA Loci Sequence
+                        </span>
+                        <span className="font-mono text-xs text-[#1C2621]">
+                          {selectedDog.dna_technical}
+                        </span>
+                      </div>
+                    )}
+
+                    <div className="pt-2 border-t border-[#E2DDD2] flex items-center justify-between">
+                      <span className="text-xs font-bold uppercase tracking-wider text-[#5C6B63]">
+                        {selectedIsSold ? 'Status' : selectedDog.type === 'Stud' ? 'Stud Fee' : 'Price'}
+                      </span>
+                      {selectedIsSold ? (
+                        <span className="font-display font-bold text-xl text-[#B84A39]">
+                          SOLD • Found Home
+                        </span>
+                      ) : (
+                        <span className="font-display font-bold text-2xl text-[#D46A4E]">
+                          {selectedDog.price}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Raw & Paw Co. Modal Callout */}
+                  <div className="bg-[#E3EFE8]/70 border border-[#C5DFD0] rounded-2xl p-3.5 mb-5">
+                    <div className="font-sans font-extrabold text-xs text-[#2E5A44] mb-1">
+                      🥩 Fed Raw Diet + Clinical Bovine Plasma
+                    </div>
+                    <p className="font-sans text-xs text-[#3E4D45] leading-relaxed">
+                      {selectedDog.name} is raised on a raw diet with our high-end all-natural supplements—including researched <strong>bovine plasma</strong> for gut health, immunity &amp; coat shine.{' '}
+                      <a
+                        href="https://rawandpawco.com"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-extrabold text-[#2E5A44] underline"
+                      >
+                        Explore RawAndPawCo.com →
+                      </a>
+                    </p>
+                  </div>
+
+                  <div className="mt-auto space-y-3">
+                    <button
+                      onClick={() => handleInquire(selectedDog)}
+                      className="w-full py-4 px-6 bg-[#2E5A44] hover:bg-[#234735] text-white font-sans font-bold text-sm rounded-full shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      {selectedIsSold
+                        ? 'Ask About Similar Puppies'
+                        : selectedDog.type === 'Stud'
+                        ? `Book Stud Service with ${selectedDog.name}`
+                        : `Ask About ${selectedDog.name}`}{' '}
+                      <ArrowUpRight size={18} />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleCopyOrShareDogLink(selectedDog)}
+                      className="w-full py-3 px-6 bg-[#F6F4EE] border border-[#DCD6C8] hover:border-[#2E5A44] text-[#1C2621] font-sans font-bold text-xs uppercase tracking-wider rounded-full transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <Share2 size={14} className="text-[#2E5A44]" />
+                      {copiedDogLink
+                        ? `✓ Copied ${selectedDog.name}'s Direct Link!`
+                        : `Copy Direct Link to ${selectedDog.name}`}
+                    </button>
+
+                    {selectedDog.pedigreeLink && (
+                      <a
+                        href={selectedDog.pedigreeLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full py-3 px-6 border border-[#DCD6C8] hover:border-[#2E5A44] text-[#1C2621] font-sans font-bold text-xs uppercase tracking-wider rounded-full transition-all flex items-center justify-center gap-2"
+                      >
+                        <FileText size={14} /> View Pedigree
+                      </a>
+                    )}
+
+                    <div className="flex items-center justify-center gap-2 pt-2 text-xs text-[#5C6B63]">
+                      <ShieldCheck size={15} className="text-[#2E5A44]" />
+                      <span>Health Tested • OKC Pickup or Flight Nanny Delivery</span>
+                    </div>
+                  </div>
                 </div>
-              </div>
-
-              {/* Raw & Paw Co. Modal Callout */}
-              <div className="bg-[#E3EFE8]/70 border border-[#C5DFD0] rounded-2xl p-3.5 mb-5">
-                <div className="font-sans font-extrabold text-xs text-[#2E5A44] mb-1">
-                  🥩 Fed Raw Diet + Clinical Bovine Plasma
-                </div>
-                <p className="font-sans text-xs text-[#3E4D45] leading-relaxed">
-                  {selectedDog.name} is raised on a raw diet with our high-end all-natural supplements—including researched <strong>bovine plasma</strong> for gut health, immunity &amp; coat shine.{' '}
-                  <a
-                    href="https://rawandpawco.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-extrabold text-[#2E5A44] underline"
-                  >
-                    Explore RawAndPawCo.com →
-                  </a>
-                </p>
-              </div>
-
-              <div className="mt-auto space-y-3">
-                <button
-                  onClick={() => handleInquire(selectedDog)}
-                  className="w-full py-4 px-6 bg-[#2E5A44] hover:bg-[#234735] text-white font-sans font-bold text-sm rounded-full shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  {selectedDog.type === 'Stud'
-                    ? `Book Stud Service with ${selectedDog.name}`
-                    : `Ask About ${selectedDog.name}`}{' '}
-                  <ArrowUpRight size={18} />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleCopyOrShareDogLink(selectedDog)}
-                  className="w-full py-3 px-6 bg-[#F6F4EE] border border-[#DCD6C8] hover:border-[#2E5A44] text-[#1C2621] font-sans font-bold text-xs uppercase tracking-wider rounded-full transition-all flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <Share2 size={14} className="text-[#2E5A44]" />
-                  {copiedDogLink
-                    ? `✓ Copied ${selectedDog.name}'s Direct Link!`
-                    : `Copy Direct Link to ${selectedDog.name}`}
-                </button>
-
-                {selectedDog.pedigreeLink && (
-                  <a
-                    href={selectedDog.pedigreeLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full py-3 px-6 border border-[#DCD6C8] hover:border-[#2E5A44] text-[#1C2621] font-sans font-bold text-xs uppercase tracking-wider rounded-full transition-all flex items-center justify-center gap-2"
-                  >
-                    <FileText size={14} /> View Pedigree
-                  </a>
-                )}
-
-                <div className="flex items-center justify-center gap-2 pt-2 text-xs text-[#5C6B63]">
-                  <ShieldCheck size={15} className="text-[#2E5A44]" />
-                  <span>Health Tested • OKC Pickup or Flight Nanny Delivery</span>
-                </div>
-              </div>
-            </div>
+              );
+            })()}
           </div>
         </div>
       )}

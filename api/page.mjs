@@ -255,6 +255,27 @@ const ROUTE_META = {
     canonical: `${SITE_URL}/flight-nanny-delivery`,
     label: 'OKC Pickup & Flight Nanny Delivery'
   },
+  '/reviews': {
+    title: SEO_DATA.Reviews.title,
+    description: SEO_DATA.Reviews.description,
+    image: `${SITE_URL}/og/home.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/reviews`,
+    label: 'Reviews & Share Your Story'
+  },
+  '/review': {
+    title: SEO_DATA.Reviews.title,
+    description: SEO_DATA.Reviews.description,
+    image: `${SITE_URL}/og/home.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/reviews`,
+    label: 'Reviews & Share Your Story'
+  },
+  '/leave-a-review': {
+    title: SEO_DATA.Reviews.title,
+    description: SEO_DATA.Reviews.description,
+    image: `${SITE_URL}/og/home.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/reviews`,
+    label: 'Reviews & Share Your Story'
+  },
   '/puppy-inquiry-form': {
     title: SEO_DATA.Inquiry.title,
     description: SEO_DATA.Inquiry.description,
@@ -468,6 +489,7 @@ const buildSsrRootHtml = ({ title, description, matchedDog, matchedPost, pathnam
         <a href="/buyer-education">Buyer Guide</a>
         <a href="/french-bulldog-vs-mini-english-bulldog">French vs. Mini English Bulldog</a>
         <a href="/flight-nanny-delivery">Flight Nanny Delivery</a>
+        <a href="/reviews">Reviews</a>
         <a href="/french-bulldog-breeding-blog">Breeder Journal</a>
         <a href="/puppy-inquiry-form">Inquire (405.300.8482)</a>
       </nav>

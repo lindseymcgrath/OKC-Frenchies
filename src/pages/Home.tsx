@@ -1,6 +1,7 @@
 import React from 'react';
 import Hero from '../components/Hero';
 import Protocol from '../components/Protocol';
+import GoogleReviewsSection from '../components/GoogleReviewsSection';
 import SEO from '../components/SEO';
 import seoData from '../data/seo.json';
 
@@ -112,6 +113,7 @@ const Home: React.FC = () => {
       />
       <Hero />
       <Protocol />
+      <GoogleReviewsSection />
     </>
   );
 };

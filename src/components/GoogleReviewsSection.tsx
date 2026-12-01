@@ -1,5 +1,7 @@
 import React from 'react';
-import { ArrowUpRight, RefreshCw, Star } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
+import { ArrowUpRight, MessageSquarePlus, RefreshCw, Star } from 'lucide-react';
 import { useGoogleReviews } from '../hooks/useGoogleReviews';
 
 const GoogleMark: React.FC = () => (
@@ -38,12 +40,48 @@ const GoogleReviewsSection: React.FC = () => {
   const usingOkcLive = okcState.live && okcState.reviews.length > 0;
   const activeState = usingOkcLive ? okcState : rawPawState;
   const displayReviews = activeState.reviews.slice(0, 6);
+  const shouldEmitAggregateRating = okcState.live && okcState.totalReviews > 0;
 
   return (
     <section
       id="google-reviews"
       className="py-20 bg-[#FAF8F3] border-t border-[#EAE5D9] text-[#1C2621]"
     >
+      {shouldEmitAggregateRating && (
+        <Helmet>
+          <script type="application/ld+json">
+            {JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'LocalBusiness',
+              '@id': 'https://okcfrenchies.com/#localbusiness',
+              name: okcState.businessName || 'OKC Frenchies',
+              url: 'https://okcfrenchies.com',
+              aggregateRating: {
+                '@type': 'AggregateRating',
+                ratingValue: okcState.rating.toFixed(1),
+                reviewCount: okcState.totalReviews,
+                bestRating: 5,
+                worstRating: 1
+              },
+              ...(okcState.reviews.length > 0
+                ? {
+                    review: okcState.reviews.slice(0, 5).map((r) => ({
+                      '@type': 'Review',
+                      author: { '@type': 'Person', name: r.authorName },
+                      reviewRating: {
+                        '@type': 'Rating',
+                        ratingValue: r.rating || 5,
+                        bestRating: 5,
+                        worstRating: 1
+                      },
+                      reviewBody: r.text
+                    }))
+                  }
+                : {})
+            })}
+          </script>
+        </Helmet>
+      )}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
           <div>
@@ -107,10 +145,17 @@ const GoogleReviewsSection: React.FC = () => {
               href={activeState.googleMapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#2E5A44] hover:bg-[#234735] text-white font-sans text-xs font-bold transition-colors shadow-xs"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-white border border-[#DCD6C8] hover:border-[#2E5A44] text-[#1C2621] font-sans text-xs font-bold transition-colors shadow-xs"
             >
               Read Reviews on Google <ArrowUpRight size={15} />
             </a>
+
+            <Link
+              to="/leave-a-review"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#2E5A44] hover:bg-[#234735] text-white font-sans text-xs font-bold transition-colors shadow-xs"
+            >
+              <MessageSquarePlus size={14} /> Leave OKC Frenchies a Review
+            </Link>
           </div>
         </div>
 

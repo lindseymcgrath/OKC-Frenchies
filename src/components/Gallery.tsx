@@ -69,22 +69,18 @@ interface GalleryProps {
   initialBreed?: string;
 }
 
-const isActiveDogStatus = (status?: string): boolean => {
-  if (!status) return true;
+const getDogSortRank = (status?: string): number => {
+  if (!status) return 0;
   const s = status.toLowerCase();
-  return (
-    s === 'available' ||
-    s === 'stud' ||
-    s === 'pending' ||
-    s.includes('keeper') ||
-    s.includes('retained') ||
-    s.includes('co-own')
-  );
+  if (s === 'available' || s === 'stud' || s === 'pending') return 0;
+  if (s.includes('keeper') || s.includes('retained') || s.includes('co-own')) return 1;
+  return 2;
 };
 
 const getGardenPill = (dog: DogData): string => {
   if (dog.type === 'Stud') return '🧬 Proven Producer';
   const statusLower = (dog.status || '').toLowerCase();
+  if (statusLower === 'sold') return '❤️ SOLD • Found Home';
   if (statusLower.includes('keeper')) return '👑 Keeper • Retained';
   if (statusLower.includes('retained') || statusLower.includes('co-own')) return '🤝 Retained / Co-Own';
   if (statusLower === 'pending') return '⏳ Pending / Reserved';
@@ -309,8 +305,6 @@ const Gallery: React.FC<GalleryProps> = ({ filterType, title, subtitle, sheetNam
       ? selectedDog.media[activeMediaIndex]
       : null;
 
-  const activeCount = dogs.filter((d) => isActiveDogStatus(d.status)).length;
-
   return (
     <section className="py-14 bg-[#F6F4EE] text-[#1C2621] relative min-h-screen">
       <div className="max-w-[1340px] mx-auto px-6 relative z-10">
@@ -333,7 +327,7 @@ const Gallery: React.FC<GalleryProps> = ({ filterType, title, subtitle, sheetNam
                     : 'bg-white text-[#1C2621] border-[#DCD6C8] hover:border-[#2E5A44]'
                 }`}
               >
-                All ({activeCount})
+                All ({dogs.length})
               </button>
               {Array.from(new Set(dogs.map((d) => d.breed || 'French Bulldog'))).map((breed) => (
                 <button
@@ -391,21 +385,21 @@ const Gallery: React.FC<GalleryProps> = ({ filterType, title, subtitle, sheetNam
 
         {!loading && !error && (
           <div className="space-y-16">
-            {/* AVAILABLE / ACTIVE DOGS */}
+            {/* DOGS BY BREED (AVAILABLE, RETAINED, AND SOLD ALUMNI) */}
             {Array.from(new Set(dogs.map((d) => d.breed || 'French Bulldog')))
               .filter((breed) => activeBreedFilter === 'All' || activeBreedFilter === breed)
               .map((breed) => {
-                const availableForBreed = dogs.filter(
-                  (d) => (d.breed || 'French Bulldog') === breed && isActiveDogStatus(d.status)
-                );
+                const dogsForBreed = dogs
+                  .filter((d) => (d.breed || 'French Bulldog') === breed)
+                  .sort((a, b) => getDogSortRank(a.status) - getDogSortRank(b.status));
 
-                if (availableForBreed.length === 0) return null;
+                if (dogsForBreed.length === 0) return null;
 
                 return (
                   <div key={breed}>
                     <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#1C2621] mb-7 flex items-center gap-4">
                       <span>
-                        {filterType === 'Stud' ? `${breed} Studs` : `${breed} Litter & Available Puppies`}
+                        {filterType === 'Stud' ? `${breed} Studs` : `${breed} Puppies`}
                       </span>
                       <div className="h-px bg-[#E2DDD2] flex-grow"></div>
                     </h2>
@@ -498,12 +492,18 @@ const Gallery: React.FC<GalleryProps> = ({ filterType, title, subtitle, sheetNam
                     )}
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                      {availableForBreed.map((dog) => {
+                      {dogsForBreed.map((dog) => {
                         const imageMedia = (dog.media || []).filter((m) => m.type === 'image');
                         const photos = imageMedia.length > 0 ? imageMedia.map((m) => m.url) : [dog.image];
                         const currentIdx = cardPhotoIndex[dog.id] || 0;
                         const currentSrc = photos[currentIdx] || dog.image;
-                        const isPending = dog.status && dog.status.toLowerCase() === 'pending';
+                        const statusLower = (dog.status || '').toLowerCase();
+                        const isSold = statusLower === 'sold';
+                        const isPending = statusLower === 'pending';
+                        const isParentOrLitterPhoto =
+                          currentSrc.includes('cafecito') ||
+                          currentSrc.includes('poppi.webp') ||
+                          currentSrc.includes('poppi-litter');
 
                         return (
                           <div
@@ -523,9 +523,18 @@ const Gallery: React.FC<GalleryProps> = ({ filterType, title, subtitle, sheetNam
                                   <img
                                     src={currentSrc}
                                     alt={dog.altText || `${dog.name} - ${dog.dna} ${dog.breed}`}
-                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                    className={
+                                      isSold
+                                        ? 'w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500'
+                                        : 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-500'
+                                    }
                                     onError={() => handleImageError(dog.id)}
                                   />
+                                  {isSold && !isParentOrLitterPhoto && (
+                                    <span className="absolute top-4 left-1/2 -translate-x-1/2 whitespace-nowrap bg-[#B84A39]/95 text-white border border-white/30 font-sans font-extrabold text-[11px] uppercase tracking-[0.14em] px-4 py-1 rounded-full shadow-md pointer-events-none z-10">
+                                      SOLD
+                                    </span>
+                                  )}
                                   {currentSrc.includes('cafecito') && (
                                     <span className="absolute top-4 left-1/2 -translate-x-1/2 whitespace-nowrap bg-[#3B2B23]/90 text-[#F4D37E] font-sans font-extrabold text-[11px] px-3 py-1 rounded-full shadow-md pointer-events-none">
                                       Sire: Cafecito • @bulldogcartelsd
@@ -578,6 +587,8 @@ const Gallery: React.FC<GalleryProps> = ({ filterType, title, subtitle, sheetNam
                                 className={`inline-block font-sans font-bold text-[12px] px-3.5 py-1 rounded-full shadow-xs ${
                                   dog.type === 'Stud'
                                     ? 'bg-[#2E5A44] text-white'
+                                    : isSold
+                                    ? 'bg-[#B84A39] text-white'
                                     : isPending
                                     ? 'bg-[#E8DFC8] text-[#5C533E]'
                                     : 'bg-[#F4D37E] text-[#1C2621]'
@@ -631,11 +642,27 @@ const Gallery: React.FC<GalleryProps> = ({ filterType, title, subtitle, sheetNam
                             </a>
 
                             <div className="mt-auto pt-3 px-2 border-t border-[#F0ECE1] flex items-center justify-between">
-                              <span className="font-sans font-extrabold text-[18px] text-[#D46A4E]">
-                                {dog.price}
-                              </span>
-                              <span className="bg-[#E3EFE8] group-hover:bg-[#2E5A44] text-[#2E5A44] group-hover:text-white font-sans font-bold text-[13px] px-4 py-2 rounded-full transition-colors">
-                                {dog.type === 'Stud' ? 'Stud Info →' : 'Inquire →'}
+                              {isSold ? (
+                                <span className="font-sans font-extrabold text-[15px] uppercase tracking-wider text-[#B84A39]">
+                                  Sold
+                                </span>
+                              ) : (
+                                <span className="font-sans font-extrabold text-[18px] text-[#D46A4E]">
+                                  {dog.price}
+                                </span>
+                              )}
+                              <span
+                                className={`font-sans font-bold text-[13px] px-4 py-2 rounded-full transition-colors ${
+                                  isSold
+                                    ? 'bg-[#F0ECE1] group-hover:bg-[#1C2621] text-[#5C6B63] group-hover:text-white'
+                                    : 'bg-[#E3EFE8] group-hover:bg-[#2E5A44] text-[#2E5A44] group-hover:text-white'
+                                }`}
+                              >
+                                {dog.type === 'Stud'
+                                  ? 'Stud Info →'
+                                  : isSold
+                                  ? 'View Details →'
+                                  : 'Inquire →'}
                               </span>
                             </div>
                           </div>
@@ -670,59 +697,6 @@ const Gallery: React.FC<GalleryProps> = ({ filterType, title, subtitle, sheetNam
                 </a>
               </div>
             </div>
-
-            {/* PREVIOUSLY SOLD ARCHIVE */}
-            {(() => {
-              const soldDogs = dogs.filter(
-                (d) =>
-                  (activeBreedFilter === 'All' || (d.breed || 'French Bulldog') === activeBreedFilter) &&
-                  d.status &&
-                  !isActiveDogStatus(d.status)
-              );
-
-              if (soldDogs.length === 0) return null;
-
-              return (
-                <div className="pt-16 mt-16 border-t border-[#DCD6C8]">
-                  <h3 className="font-display font-bold text-2xl text-[#5C6B63] mb-8 flex items-center gap-4">
-                    <span>Previously Placed Puppies</span>
-                    <div className="h-px bg-[#E2DDD2] flex-grow"></div>
-                  </h3>
-
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5">
-                    {soldDogs.map((dog) => (
-                      <div
-                        key={dog.id}
-                        onClick={() => openModal(dog, 0)}
-                        className="group bg-white/80 rounded-[100px_100px_22px_22px] p-3 pb-4 border border-[#EAE5D9] hover:bg-white transition-all cursor-pointer text-center"
-                      >
-                        <div className="relative rounded-[90px_90px_14px_14px] overflow-hidden aspect-[4/4.3] bg-[#EFECE4]">
-                          {!dog.image || imageErrors[dog.id] ? (
-                            <div className="w-full h-full flex items-center justify-center">
-                              <ImageIcon className="text-[#5C6B63] opacity-40" size={24} />
-                            </div>
-                          ) : (
-                            <img
-                              src={dog.image}
-                              alt={dog.altText || `${dog.name} - ${dog.dna}`}
-                              className="w-full h-full object-cover opacity-85 group-hover:opacity-100 transition-all duration-300"
-                              onError={() => handleImageError(dog.id)}
-                            />
-                          )}
-                        </div>
-                        <span className="inline-block -mt-3 relative z-10 bg-[#E2DDD2] text-[#5C6B63] font-sans font-bold text-[10px] uppercase tracking-wider px-3 py-0.5 rounded-full">
-                          {dog.status}
-                        </span>
-                        <h4 className="font-display font-bold text-lg text-[#1C2621] mt-1 truncate">
-                          {dog.name}
-                        </h4>
-                        <p className="font-sans text-[11px] text-[#5C6B63] truncate px-1">{dog.dna}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              );
-            })()}
           </div>
         )}
       </div>
@@ -733,28 +707,53 @@ const Gallery: React.FC<GalleryProps> = ({ filterType, title, subtitle, sheetNam
           className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-6 bg-[#1C2621]/60 backdrop-blur-sm"
           onClick={closeModal}
         >
-          <SEO
-            title={`${selectedDog.name} | OKC Frenchies ${selectedDog.type}`}
-            description={
-              selectedDog.description ||
-              `${selectedDog.name} is an elite ${selectedDog.breed} ${selectedDog.type.toLowerCase()} featuring ${selectedDog.dna}.`
-            }
-            image={`https://okcfrenchies.com/og/dogs/${selectedDog.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}.jpg`}
-            schema={{
-              '@context': 'https://schema.org',
-              '@type': 'Product',
-              name: selectedDog.name,
-              image: selectedDog.image,
-              description:
-                selectedDog.description || `${selectedDog.breed} ${selectedDog.type} named ${selectedDog.name}`,
-              offers: {
-                '@type': 'Offer',
-                priceCurrency: 'USD',
-                price: (selectedDog.price || '').replace(/[^0-9.]/g, '') || '0',
-                availability: 'https://schema.org/InStock'
-              }
-            }}
-          />
+          {(() => {
+            const numericPrice = (selectedDog.price || '').replace(/[^0-9.]/g, '');
+            const statusLower = (selectedDog.status || '').toLowerCase();
+            const availability =
+              statusLower === 'sold' ||
+              statusLower.includes('keeper') ||
+              statusLower.includes('retained') ||
+              statusLower.includes('co-own')
+                ? 'https://schema.org/SoldOut'
+                : statusLower === 'pending'
+                ? 'https://schema.org/PreOrder'
+                : 'https://schema.org/InStock';
+            const absoluteImage = selectedDog.image
+              ? selectedDog.image.startsWith('http')
+                ? selectedDog.image
+                : `https://okcfrenchies.com${selectedDog.image}`
+              : undefined;
+
+            return (
+              <SEO
+                title={`${selectedDog.name} | OKC Frenchies ${selectedDog.type}`}
+                description={
+                  selectedDog.description ||
+                  `${selectedDog.name} is an elite ${selectedDog.breed} ${selectedDog.type.toLowerCase()} featuring ${selectedDog.dna}.`
+                }
+                image={`https://okcfrenchies.com/og/dogs/${selectedDog.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}.jpg`}
+                schema={{
+                  '@context': 'https://schema.org',
+                  '@type': 'Product',
+                  name: selectedDog.name,
+                  ...(absoluteImage ? { image: absoluteImage } : {}),
+                  description:
+                    selectedDog.description || `${selectedDog.breed} ${selectedDog.type} named ${selectedDog.name}`,
+                  ...(numericPrice
+                    ? {
+                        offers: {
+                          '@type': 'Offer',
+                          priceCurrency: 'USD',
+                          price: numericPrice,
+                          availability
+                        }
+                      }
+                    : {})
+                }}
+              />
+            );
+          })()}
 
           <div
             className="relative w-full max-w-5xl max-h-[90vh] bg-[#F6F4EE] border border-[#DCD6C8] rounded-3xl shadow-2xl flex flex-col md:flex-row overflow-hidden z-[110]"
@@ -893,101 +892,120 @@ const Gallery: React.FC<GalleryProps> = ({ filterType, title, subtitle, sheetNam
             </div>
 
             {/* Right Info Panel */}
-            <div className="w-full md:w-2/5 p-6 sm:p-8 overflow-y-auto bg-white flex flex-col">
-              <div className="flex flex-wrap items-center gap-2 mb-3">
-                <span className="bg-[#E3EFE8] text-[#2E5A44] font-sans font-bold text-xs px-3 py-1 rounded-full">
-                  {selectedDog.status || selectedDog.type}
-                </span>
-                <span className="text-xs font-bold text-[#5C6B63] uppercase tracking-wider">
-                  {selectedDog.breed}
-                </span>
-              </div>
-
-              <h2 className="font-display font-bold text-4xl text-[#1C2621] mb-2 flex items-center gap-2">
-                {selectedDog.name}
-                {selectedDog.gender === 'Male' && (
-                  <span className="text-[#2B6CB0] text-2xl font-sans" title="Male">
-                    ♂
-                  </span>
-                )}
-                {selectedDog.gender === 'Female' && (
-                  <span className="text-[#C5306C] text-2xl font-sans" title="Female">
-                    ♀
-                  </span>
-                )}
-              </h2>
-
-              {selectedDog.badges.length > 0 && (
-                <div className="flex flex-wrap gap-1.5 mb-4">
-                  {selectedDog.badges.map((badge, idx) => (
+            {(() => {
+              const selectedIsSold = (selectedDog.status || '').toLowerCase() === 'sold';
+              return (
+                <div className="w-full md:w-2/5 p-6 sm:p-8 overflow-y-auto bg-white flex flex-col">
+                  <div className="flex flex-wrap items-center gap-2 mb-3">
                     <span
-                      key={idx}
-                      className={`px-3 py-1 text-[10px] uppercase tracking-wider font-extrabold border rounded-full inline-flex items-center gap-1 ${badge.color}`}
+                      className={`font-sans font-bold text-xs px-3 py-1 rounded-full ${
+                        selectedIsSold
+                          ? 'bg-[#FDECE8] text-[#B84A39]'
+                          : 'bg-[#E3EFE8] text-[#2E5A44]'
+                      }`}
                     >
-                      <Dna size={12} />
-                      {badge.label}
+                      {selectedDog.status || selectedDog.type}
                     </span>
-                  ))}
-                </div>
-              )}
-
-              <div className="mb-6">{renderDescription(selectedDog.description)}</div>
-
-              <div className="space-y-3 bg-[#F6F4EE] p-4 rounded-2xl border border-[#EAE5D9] mb-6">
-                <div>
-                  <span className="block text-[11px] font-bold uppercase tracking-wider text-[#5C6B63]">
-                    Visual DNA &amp; Coat
-                  </span>
-                  <span className="font-sans font-bold text-sm text-[#2E5A44]">{selectedDog.dna}</span>
-                </div>
-
-                {selectedDog.dna_technical && (
-                  <div className="pt-2 border-t border-[#E2DDD2]">
-                    <span className="block text-[11px] font-bold uppercase tracking-wider text-[#5C6B63]">
-                      Tech Sequence
-                    </span>
-                    <span className="font-mono text-xs text-[#1C2621] break-all">
-                      {selectedDog.dna_technical}
+                    <span className="text-xs font-bold text-[#5C6B63] uppercase tracking-wider">
+                      {selectedDog.breed}
                     </span>
                   </div>
-                )}
 
-                <div className="pt-2 border-t border-[#E2DDD2] flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#5C6B63]">
-                    {sheetName === 'Studs' ? 'Stud Fee' : 'Price'}
-                  </span>
-                  <span className="font-display font-bold text-2xl text-[#D46A4E]">
-                    {selectedDog.price}
-                  </span>
-                </div>
-              </div>
+                  <h2 className="font-display font-bold text-4xl text-[#1C2621] mb-2 flex items-center gap-2">
+                    {selectedDog.name}
+                    {selectedDog.gender === 'Male' && (
+                      <span className="text-[#2B6CB0] text-2xl font-sans" title="Male">
+                        ♂
+                      </span>
+                    )}
+                    {selectedDog.gender === 'Female' && (
+                      <span className="text-[#C5306C] text-2xl font-sans" title="Female">
+                        ♀
+                      </span>
+                    )}
+                  </h2>
 
-              {/* Raw & Paw Co. Modal Callout */}
-              <div className="bg-[#E3EFE8]/70 border border-[#C5DFD0] rounded-2xl p-3.5 mb-5">
-                <div className="font-sans font-extrabold text-xs text-[#2E5A44] mb-1">
-                  🥩 Fed Raw Diet + Clinical Bovine Plasma
-                </div>
-                <p className="font-sans text-xs text-[#3E4D45] leading-relaxed">
-                  {selectedDog.name} is raised on a raw diet with our high-end all-natural supplements—including researched <strong>bovine plasma</strong> for gut health, immunity &amp; coat shine.{' '}
-                  <a
-                    href="https://rawandpawco.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-extrabold text-[#2E5A44] underline"
-                  >
-                    Explore RawAndPawCo.com →
-                  </a>
-                </p>
-              </div>
+                  {selectedDog.badges.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 mb-4">
+                      {selectedDog.badges.map((badge, idx) => (
+                        <span
+                          key={idx}
+                          className={`px-3 py-1 text-[10px] uppercase tracking-wider font-extrabold border rounded-full inline-flex items-center gap-1 ${badge.color}`}
+                        >
+                          <Dna size={12} />
+                          {badge.label}
+                        </span>
+                      ))}
+                    </div>
+                  )}
 
-              <div className="mt-auto space-y-3">
-                <button
-                  onClick={handleInquiry}
-                  className="w-full py-4 px-6 bg-[#2E5A44] hover:bg-[#234735] text-white font-sans font-bold text-sm rounded-full shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  {sheetName === 'Studs' ? 'Lock In Stud Service' : `Ask About ${selectedDog.name}`}{' '}
-                  <ArrowUpRight size={18} />
-                </button>
+                  <div className="mb-6">{renderDescription(selectedDog.description)}</div>
+
+                  <div className="space-y-3 bg-[#F6F4EE] p-4 rounded-2xl border border-[#EAE5D9] mb-6">
+                    <div>
+                      <span className="block text-[11px] font-bold uppercase tracking-wider text-[#5C6B63]">
+                        Visual DNA &amp; Coat
+                      </span>
+                      <span className="font-sans font-bold text-sm text-[#2E5A44]">{selectedDog.dna}</span>
+                    </div>
+
+                    {selectedDog.dna_technical && (
+                      <div className="pt-2 border-t border-[#E2DDD2]">
+                        <span className="block text-[11px] font-bold uppercase tracking-wider text-[#5C6B63]">
+                          Tech Sequence
+                        </span>
+                        <span className="font-mono text-xs text-[#1C2621] break-all">
+                          {selectedDog.dna_technical}
+                        </span>
+                      </div>
+                    )}
+
+                    <div className="pt-2 border-t border-[#E2DDD2] flex items-center justify-between">
+                      <span className="text-xs font-bold uppercase tracking-wider text-[#5C6B63]">
+                        {selectedIsSold ? 'Status' : sheetName === 'Studs' ? 'Stud Fee' : 'Price'}
+                      </span>
+                      {selectedIsSold ? (
+                        <span className="font-display font-bold text-xl text-[#B84A39]">
+                          SOLD • Found Home
+                        </span>
+                      ) : (
+                        <span className="font-display font-bold text-2xl text-[#D46A4E]">
+                          {selectedDog.price}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Raw & Paw Co. Modal Callout */}
+                  <div className="bg-[#E3EFE8]/70 border border-[#C5DFD0] rounded-2xl p-3.5 mb-5">
+                    <div className="font-sans font-extrabold text-xs text-[#2E5A44] mb-1">
+                      🥩 Fed Raw Diet + Clinical Bovine Plasma
+                    </div>
+                    <p className="font-sans text-xs text-[#3E4D45] leading-relaxed">
+                      {selectedDog.name} is raised on a raw diet with our high-end all-natural supplements—including researched <strong>bovine plasma</strong> for gut health, immunity &amp; coat shine.{' '}
+                      <a
+                        href="https://rawandpawco.com"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-extrabold text-[#2E5A44] underline"
+                      >
+                        Explore RawAndPawCo.com →
+                      </a>
+                    </p>
+                  </div>
+
+                  <div className="mt-auto space-y-3">
+                    <button
+                      onClick={handleInquiry}
+                      className="w-full py-4 px-6 bg-[#2E5A44] hover:bg-[#234735] text-white font-sans font-bold text-sm rounded-full shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      {selectedIsSold
+                        ? 'Ask About Similar Puppies'
+                        : sheetName === 'Studs'
+                        ? 'Lock In Stud Service'
+                        : `Ask About ${selectedDog.name}`}{' '}
+                      <ArrowUpRight size={18} />
+                    </button>
 
                 <button
                   type="button"
@@ -1028,6 +1046,8 @@ const Gallery: React.FC<GalleryProps> = ({ filterType, title, subtitle, sheetNam
                 </p>
               </div>
             </div>
+              );
+            })()}
           </div>
         </div>
       )}
