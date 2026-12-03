@@ -118,12 +118,14 @@ const FALLBACK_TILES: FallbackTile[] = [
   }
 ];
 
+const DEFAULT_BEHOLD_FEED_URL = 'https://feeds.behold.so/zTekjchBMLGyMBoCRKKy';
+
 const getBeholdFeedUrl = (): string => {
   const fullUrl = (import.meta.env.VITE_BEHOLD_FEED_URL || '').trim();
   if (fullUrl) return fullUrl;
   const feedId = (import.meta.env.VITE_BEHOLD_FEED_ID || '').trim();
   if (feedId) return `https://feeds.behold.so/${feedId}`;
-  return '';
+  return DEFAULT_BEHOLD_FEED_URL;
 };
 
 const formatDateShort = (iso?: string): string => {
@@ -136,6 +138,7 @@ const formatDateShort = (iso?: string): string => {
 const InstagramFeedSection: React.FC = () => {
   const [livePosts, setLivePosts] = useState<BeholdPost[]>([]);
   const [isLive, setIsLive] = useState<boolean>(false);
+  const [followersCount, setFollowersCount] = useState<number | null>(null);
   const [selectedPost, setSelectedPost] = useState<BeholdPost | null>(null);
 
   useEffect(() => {
@@ -162,6 +165,9 @@ const InstagramFeedSection: React.FC = () => {
         if (!cancelled && valid.length > 0) {
           setLivePosts(valid);
           setIsLive(true);
+          if (typeof data?.followersCount === 'number' && data.followersCount > 0) {
+            setFollowersCount(data.followersCount);
+          }
         }
       } catch {
         // Keep curated nursery highlight fallback when Behold isn't connected or fails
@@ -190,7 +196,7 @@ const InstagramFeedSection: React.FC = () => {
               </span>
               {isLive && (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#E3EFE8] text-[#2E5A44] text-[10px] font-bold">
-                  ● Live Feed Sync
+                  ● Live Feed Sync{followersCount ? ` • ${followersCount.toLocaleString()} followers` : ''}
                 </span>
               )}
             </div>
@@ -266,9 +272,9 @@ const InstagramFeedSection: React.FC = () => {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
             {livePosts.map((post) => {
               const thumb =
-                post.thumbnailUrl ||
                 post.sizes?.medium?.mediaUrl ||
-                post.sizes?.small?.mediaUrl ||
+                post.sizes?.large?.mediaUrl ||
+                post.thumbnailUrl ||
                 post.mediaUrl;
               const isVideo = post.mediaType === 'VIDEO';
               const isCarousel = post.mediaType === 'CAROUSEL_ALBUM';
@@ -371,7 +377,7 @@ const InstagramFeedSection: React.FC = () => {
               {selectedPost.mediaType === 'VIDEO' ? (
                 <video
                   src={selectedPost.mediaUrl}
-                  poster={selectedPost.thumbnailUrl}
+                  poster={selectedPost.sizes?.large?.mediaUrl || selectedPost.thumbnailUrl}
                   controls
                   autoPlay
                   playsInline
@@ -379,7 +385,11 @@ const InstagramFeedSection: React.FC = () => {
                 />
               ) : (
                 <img
-                  src={selectedPost.mediaUrl || selectedPost.thumbnailUrl}
+                  src={
+                    selectedPost.sizes?.large?.mediaUrl ||
+                    selectedPost.mediaUrl ||
+                    selectedPost.thumbnailUrl
+                  }
                   alt={selectedPost.prunedCaption || selectedPost.caption || 'Instagram post'}
                   className="w-full h-full max-h-[70vh] object-contain"
                 />
