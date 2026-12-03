@@ -52,6 +52,11 @@ const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
+                <Link to="/nursery-feed" className="hover:text-[#D46A4E] transition-colors">
+                  Live Nursery Feed (@okcfrenchies)
+                </Link>
+              </li>
+              <li>
                 <Link to="/reviews" className="hover:text-[#D46A4E] transition-colors">
                   Reviews &amp; Leave a Review
                 </Link>

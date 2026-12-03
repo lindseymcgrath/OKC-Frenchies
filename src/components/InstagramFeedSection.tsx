@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Instagram, Play, Layers, ArrowUpRight, X } from 'lucide-react';
+import { Instagram, Play, Layers, ArrowUpRight, X, Heart, MessageCircle, Video } from 'lucide-react';
 
 interface BeholdPost {
   id: string;
   mediaType: 'IMAGE' | 'VIDEO' | 'CAROUSEL_ALBUM' | string;
   mediaUrl: string;
   thumbnailUrl?: string;
+  likeCount?: number;
+  commentsCount?: number;
   sizes?: {
     small?: { mediaUrl?: string };
     medium?: { mediaUrl?: string };
@@ -32,6 +34,10 @@ interface FallbackTile {
   caption: string;
   tag: string;
   permalink: string;
+}
+
+interface InstagramFeedSectionProps {
+  standalone?: boolean;
 }
 
 const STORY_HIGHLIGHTS: StoryHighlight[] = [
@@ -135,7 +141,7 @@ const formatDateShort = (iso?: string): string => {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 };
 
-const InstagramFeedSection: React.FC = () => {
+const InstagramFeedSection: React.FC<InstagramFeedSectionProps> = ({ standalone = false }) => {
   const [livePosts, setLivePosts] = useState<BeholdPost[]>([]);
   const [isLive, setIsLive] = useState<boolean>(false);
   const [followersCount, setFollowersCount] = useState<number | null>(null);
@@ -158,9 +164,10 @@ const InstagramFeedSection: React.FC = () => {
           ? data.posts
           : [];
 
+        const maxPosts = standalone ? 12 : 6;
         const valid = rawList
           .filter((item) => item && (item.mediaUrl || item.thumbnailUrl))
-          .slice(0, 6);
+          .slice(0, maxPosts);
 
         if (!cancelled && valid.length > 0) {
           setLivePosts(valid);
@@ -178,12 +185,20 @@ const InstagramFeedSection: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [standalone]);
+
+  const gridClass = standalone
+    ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6'
+    : 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4';
 
   return (
     <section
       id="instagram-nursery"
-      className="py-20 bg-[#F6F4EE] border-t border-[#EAE5D9] text-[#1C2621]"
+      className={
+        standalone
+          ? 'py-14 min-h-screen bg-[#F6F4EE] text-[#1C2621]'
+          : 'py-20 bg-[#F6F4EE] border-t border-[#EAE5D9] text-[#1C2621]'
+      }
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header Row */}
@@ -200,9 +215,15 @@ const InstagramFeedSection: React.FC = () => {
                 </span>
               )}
             </div>
-            <h2 className="font-display font-bold text-3xl sm:text-4xl text-[#1C2621]">
-              Daily Life in Our Oklahoma City Nursery
-            </h2>
+            {standalone ? (
+              <h1 className="font-display font-bold text-4xl sm:text-5xl text-[#1C2621]">
+                Daily Life in Our Oklahoma City Nursery
+              </h1>
+            ) : (
+              <h2 className="font-display font-bold text-3xl sm:text-4xl text-[#1C2621]">
+                Daily Life in Our Oklahoma City Nursery
+              </h2>
+            )}
             <p className="font-sans text-sm sm:text-base text-[#5C6B63] mt-2 max-w-2xl leading-relaxed">
               Watch daily puppy Reels, raw + bovine plasma feedings, and real-time nursery stories straight from our home to yours.
             </p>
@@ -267,15 +288,19 @@ const InstagramFeedSection: React.FC = () => {
           </div>
         </div>
 
-        {/* 6-Card Nursery Grid: Live Behold Feed OR Curated Fallback Tiles */}
+        {/* Nursery Grid: Live Behold Feed OR Curated Fallback Tiles */}
         {isLive && livePosts.length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+          <div className={gridClass}>
             {livePosts.map((post) => {
-              const thumb =
-                post.sizes?.medium?.mediaUrl ||
-                post.sizes?.large?.mediaUrl ||
-                post.thumbnailUrl ||
-                post.mediaUrl;
+              const thumb = standalone
+                ? post.sizes?.large?.mediaUrl ||
+                  post.sizes?.medium?.mediaUrl ||
+                  post.thumbnailUrl ||
+                  post.mediaUrl
+                : post.sizes?.medium?.mediaUrl ||
+                  post.sizes?.large?.mediaUrl ||
+                  post.thumbnailUrl ||
+                  post.mediaUrl;
               const isVideo = post.mediaType === 'VIDEO';
               const isCarousel = post.mediaType === 'CAROUSEL_ALBUM';
               const shortCaption = post.prunedCaption || post.caption || 'OKC Frenchies Nursery Update';
@@ -296,33 +321,56 @@ const InstagramFeedSection: React.FC = () => {
 
                   {/* Media Type Pill */}
                   {isVideo && (
-                    <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 bg-[#1C2621]/80 text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full backdrop-blur-xs">
+                    <span className="absolute top-3 right-3 inline-flex items-center gap-1 bg-[#1C2621]/80 text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full backdrop-blur-xs">
                       <Play size={10} className="fill-white" /> Reel
                     </span>
                   )}
                   {isCarousel && (
-                    <span className="absolute top-2.5 right-2.5 inline-flex items-center justify-center w-7 h-7 bg-[#1C2621]/80 text-white rounded-full backdrop-blur-xs">
+                    <span className="absolute top-3 right-3 inline-flex items-center justify-center w-7 h-7 bg-[#1C2621]/80 text-white rounded-full backdrop-blur-xs">
                       <Layers size={12} />
                     </span>
                   )}
 
-                  {/* Bottom Hover Overlay */}
-                  <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-[#1C2621]/90 via-[#1C2621]/55 to-transparent opacity-95 group-hover:opacity-100 transition-opacity">
-                    <p className="font-sans text-[11px] text-white/95 line-clamp-2 leading-snug">
+                  {/* Bottom Overlay */}
+                  <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-[#1C2621]/95 via-[#1C2621]/60 to-transparent opacity-95 group-hover:opacity-100 transition-opacity">
+                    <p
+                      className={`font-sans text-white/95 leading-snug ${
+                        standalone ? 'text-xs sm:text-[13px] line-clamp-3' : 'text-[11px] line-clamp-2'
+                      }`}
+                    >
                       {shortCaption}
                     </p>
-                    {post.timestamp && (
-                      <span className="block font-sans text-[10px] text-[#F4D37E] font-bold mt-1">
-                        {formatDateShort(post.timestamp)}
-                      </span>
-                    )}
+                    <div className="flex items-center justify-between gap-2 mt-2">
+                      {post.timestamp ? (
+                        <span className="font-sans text-[10px] text-[#F4D37E] font-bold">
+                          {formatDateShort(post.timestamp)}
+                        </span>
+                      ) : (
+                        <span />
+                      )}
+                      {standalone &&
+                        (typeof post.likeCount === 'number' || typeof post.commentsCount === 'number') && (
+                          <div className="flex items-center gap-2.5 text-[10px] font-bold text-white/85">
+                            {typeof post.likeCount === 'number' && post.likeCount > 0 && (
+                              <span className="inline-flex items-center gap-1">
+                                <Heart size={10} /> {post.likeCount}
+                              </span>
+                            )}
+                            {typeof post.commentsCount === 'number' && post.commentsCount > 0 && (
+                              <span className="inline-flex items-center gap-1">
+                                <MessageCircle size={10} /> {post.commentsCount}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                    </div>
                   </div>
                 </button>
               );
             })}
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+          <div className={gridClass}>
             {FALLBACK_TILES.map((tile) => (
               <a
                 key={tile.id}
@@ -337,19 +385,60 @@ const InstagramFeedSection: React.FC = () => {
                   loading="lazy"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
-                <span className="absolute top-2.5 left-2.5 bg-white/90 text-[#1C2621] font-sans font-extrabold text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full shadow-xs">
+                <span className="absolute top-3 left-3 bg-white/90 text-[#1C2621] font-sans font-extrabold text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full shadow-xs">
                   {tile.tag}
                 </span>
-                <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-[#1C2621]/90 via-[#1C2621]/55 to-transparent">
-                  <p className="font-sans text-[11px] text-white/95 line-clamp-2 leading-snug">
+                <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-[#1C2621]/90 via-[#1C2621]/55 to-transparent">
+                  <p
+                    className={`font-sans text-white/95 leading-snug ${
+                      standalone ? 'text-xs sm:text-[13px] line-clamp-3' : 'text-[11px] line-clamp-2'
+                    }`}
+                  >
                     {tile.caption}
                   </p>
-                  <span className="inline-flex items-center gap-1 font-sans text-[10px] text-[#F4D37E] font-bold mt-1">
+                  <span className="inline-flex items-center gap-1 font-sans text-[10px] text-[#F4D37E] font-bold mt-1.5">
                     @okcfrenchies <ArrowUpRight size={10} />
                   </span>
                 </div>
               </a>
             ))}
+          </div>
+        )}
+
+        {/* Standalone Page Bottom CTA Banner */}
+        {standalone && (
+          <div className="mt-14 bg-[#1C2621] text-[#F6F4EE] rounded-3xl p-7 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 border border-[#2E5A44]/40 shadow-md">
+            <div>
+              <span className="inline-block bg-[#F4D37E] text-[#1C2621] font-sans font-extrabold text-xs uppercase tracking-wider px-3.5 py-1 rounded-full mb-3">
+                🏡 Meet Your Favorite Puppy Live
+              </span>
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-white">
+                Ready to see any puppy from our feed on live FaceTime?
+              </h2>
+              <p className="font-sans text-sm text-[#DCE5DF] mt-2 max-w-2xl leading-relaxed">
+                Explore currently available French Bulldogs and Mini English Bulldogs—or text Lindsey or Eric at 405.300.8482 for real-time nursery video calls.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3 shrink-0">
+              <Link
+                to="/mini-english-bulldog-puppies-for-sale"
+                className="px-5 py-3 rounded-full bg-[#F4D37E] hover:bg-[#e5c267] text-[#1C2621] font-sans font-extrabold text-xs uppercase tracking-wider transition-colors"
+              >
+                Mini English Puppies
+              </Link>
+              <Link
+                to="/french-bulldog-puppies-for-sale"
+                className="px-5 py-3 rounded-full bg-white hover:bg-[#E3EFE8] text-[#1C2621] font-sans font-extrabold text-xs uppercase tracking-wider transition-colors"
+              >
+                French Bulldogs
+              </Link>
+              <Link
+                to="/puppy-inquiry-form"
+                className="inline-flex items-center gap-1.5 px-5 py-3 rounded-full bg-[#2E5A44] hover:bg-[#234735] text-white font-sans font-extrabold text-xs uppercase tracking-wider transition-colors"
+              >
+                <Video size={14} /> Book FaceTime
+              </Link>
+            </div>
           </div>
         )}
       </div>

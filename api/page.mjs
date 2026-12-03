@@ -249,6 +249,30 @@ const ROUTE_META = {
     canonical: `${SITE_URL}/flight-nanny-delivery`,
     label: 'OKC Pickup & Flight Nanny Delivery'
   },
+  '/nursery-feed': {
+    title: 'Live Nursery Feed & Instagram Reels (@okcfrenchies) | OKC Frenchies',
+    description:
+      'Watch daily French Bulldog and Mini English Bulldog puppy Reels, raw + bovine plasma feedings, and Oklahoma City nursery updates synced live from @okcfrenchies.',
+    image: `${SITE_URL}/og/puppies.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/nursery-feed`,
+    label: 'Live Nursery Feed (@okcfrenchies)'
+  },
+  '/instagram': {
+    title: 'Live Nursery Feed & Instagram Reels (@okcfrenchies) | OKC Frenchies',
+    description:
+      'Watch daily French Bulldog and Mini English Bulldog puppy Reels, raw + bovine plasma feedings, and Oklahoma City nursery updates synced live from @okcfrenchies.',
+    image: `${SITE_URL}/og/puppies.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/nursery-feed`,
+    label: 'Live Nursery Feed (@okcfrenchies)'
+  },
+  '/social-feed': {
+    title: 'Live Nursery Feed & Instagram Reels (@okcfrenchies) | OKC Frenchies',
+    description:
+      'Watch daily French Bulldog and Mini English Bulldog puppy Reels, raw + bovine plasma feedings, and Oklahoma City nursery updates synced live from @okcfrenchies.',
+    image: `${SITE_URL}/og/puppies.jpg?${OG_VER}`,
+    canonical: `${SITE_URL}/nursery-feed`,
+    label: 'Live Nursery Feed (@okcfrenchies)'
+  },
   '/oklahoma-city-bulldog-breeder': {
     title: SEO_DATA.DeliveryAreas.title,
     description: SEO_DATA.DeliveryAreas.description,
