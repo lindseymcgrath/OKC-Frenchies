@@ -685,6 +685,17 @@ const Gallery: React.FC<GalleryProps> = ({ filterType, title, subtitle, sheetNam
                 <p className="font-sans text-sm text-[#DCE5DF] mt-2 leading-relaxed">
                   All of our puppies and studs are fed a raw diet fortified with our high-end, all-natural supplements—including <strong className="text-[#F4D37E]">bovine plasma</strong>, a heavily researched bioactive protein clinically proven to support gut health, immune defense, joint development, and plush coat shine. Explore raw feeding guides and small-batch supplements you can’t find in big-box stores.
                 </p>
+                <div className="flex flex-wrap gap-2 mt-4">
+                  <span className="inline-flex items-center gap-1.5 bg-white/10 border border-white/15 text-[#F6F4EE] font-sans font-bold text-[11px] px-3 py-1 rounded-full">
+                    🎁 15% Off Raw &amp; Paw Co. for 1 Full Year (New Owners)
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 bg-white/10 border border-white/15 text-[#F6F4EE] font-sans font-bold text-[11px] px-3 py-1 rounded-full">
+                    🌿 Holistic Vet Care
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 bg-white/10 border border-white/15 text-[#F6F4EE] font-sans font-bold text-[11px] px-3 py-1 rounded-full">
+                    👑 1 Year Free Kennel King App (Breeder Buyers)
+                  </span>
+                </div>
               </div>
               <div className="shrink-0">
                 <a
@@ -982,7 +993,7 @@ const Gallery: React.FC<GalleryProps> = ({ filterType, title, subtitle, sheetNam
                       🥩 Fed Raw Diet + Clinical Bovine Plasma
                     </div>
                     <p className="font-sans text-xs text-[#3E4D45] leading-relaxed">
-                      {selectedDog.name} is raised on a raw diet with our high-end all-natural supplements—including researched <strong>bovine plasma</strong> for gut health, immunity &amp; coat shine.{' '}
+                      {selectedDog.name} is raised on a raw diet with holistic vet care and researched <strong>bovine plasma</strong> for gut health, immunity &amp; coat shine. New owners get <strong>15% off Raw &amp; Paw Co. for 1 full year</strong> (plus <strong>1 free year of Kennel King</strong> for breeder buyers).{' '}
                       <a
                         href="https://rawandpawco.com"
                         target="_blank"

@@ -17,7 +17,10 @@ import {
   RotateCcw,
   Check,
   Plane,
-  BookOpen
+  BookOpen,
+  Sparkles,
+  Crown,
+  Leaf
 } from 'lucide-react';
 import SEO from '../components/SEO';
 import seoData from '../data/seo.json';
@@ -96,6 +99,7 @@ const QUICK_JUMP_LINKS = [
   { id: 'reality-check', label: 'Reality Check' },
   { id: 'mini-english-guide', label: 'Mini English vs. Frenchie' },
   { id: 'scam-prevention', label: 'Scam Prevention Checklist' },
+  { id: 'owner-perks', label: 'Owner Perks (15% Off & App)' },
   { id: 'cost-of-excellence', label: 'Cost & 6-Panel Testing' },
   { id: 'raw-advantage', label: 'Raw Diet & Plasma' },
   { id: 'roadmap', label: 'Application Roadmap' }
@@ -520,6 +524,84 @@ const BuyerEducation: React.FC<BuyerEducationProps> = ({ initialSection }) => {
           </div>
         </div>
 
+        {/* Exclusive Owner Perks */}
+        <div className="mb-16 scroll-mt-24" id="owner-perks">
+          <div className="flex items-center gap-3 mb-6 pb-3 border-b border-[#DCD6C8]">
+            <div className="p-2.5 bg-[#F4D37E]/60 rounded-2xl text-[#1C2621]">
+              <Sparkles size={24} />
+            </div>
+            <div>
+              <h2 className="font-display font-bold text-3xl text-[#1C2621]">
+                Included Owner &amp; Breeder Perks
+              </h2>
+              <p className="font-sans text-xs sm:text-sm text-[#5C6B63]">
+                Real ongoing value built directly into every OKC Frenchies puppy and breeder placement.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="bg-white border border-[#EAE5D9] rounded-3xl p-7 shadow-xs flex flex-col">
+              <div className="w-12 h-12 rounded-2xl bg-[#E3EFE8] text-[#2E5A44] flex items-center justify-center mb-4">
+                <Beef size={22} />
+              </div>
+              <span className="inline-block w-fit bg-[#F4D37E] text-[#1C2621] font-sans font-extrabold text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2">
+                All New Owners • 1 Full Year
+              </span>
+              <h3 className="font-display font-bold text-2xl text-[#1C2621] mb-2">
+                15% Off Raw &amp; Paw Co. Store
+              </h3>
+              <p className="font-sans text-sm text-[#5C6B63] leading-relaxed mb-5">
+                We own our own raw pet food and natural supplement store, <strong>Raw &amp; Paw Co.</strong>, and every new puppy owner receives <strong>15% off everything in-store for a full year</strong> so staying on raw nutrition and bovine plasma is easy and affordable.
+              </p>
+              <a
+                href="https://rawandpawco.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-auto inline-flex items-center gap-1.5 font-sans font-bold text-xs text-[#2E5A44] hover:text-[#D46A4E] underline"
+              >
+                Explore RawAndPawCo.com <ArrowRight size={13} />
+              </a>
+            </div>
+
+            <div className="bg-white border border-[#EAE5D9] rounded-3xl p-7 shadow-xs flex flex-col">
+              <div className="w-12 h-12 rounded-2xl bg-[#E3EFE8] text-[#2E5A44] flex items-center justify-center mb-4">
+                <Leaf size={22} />
+              </div>
+              <span className="inline-block w-fit bg-[#E3EFE8] text-[#2E5A44] font-sans font-extrabold text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2">
+                Whole-Body Wellness
+              </span>
+              <h3 className="font-display font-bold text-2xl text-[#1C2621] mb-2">
+                Holistic Veterinary Care
+              </h3>
+              <p className="font-sans text-sm text-[#5C6B63] leading-relaxed">
+                Alongside reproductive specialists and 6-panel DNA screening, our adults and puppies are supported by a <strong>holistic vet</strong>—prioritizing gentle immune support, gut microbiome balance, and root-cause preventative health rather than over-medicating.
+              </p>
+            </div>
+
+            <div className="bg-white border border-[#EAE5D9] rounded-3xl p-7 shadow-xs flex flex-col">
+              <div className="w-12 h-12 rounded-2xl bg-[#FADADD] text-[#D46A4E] flex items-center justify-center mb-4">
+                <Crown size={22} />
+              </div>
+              <span className="inline-block w-fit bg-[#FADADD] text-[#B84A39] font-sans font-extrabold text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2">
+                Breeder Buyers • 1 Free Year
+              </span>
+              <h3 className="font-display font-bold text-2xl text-[#1C2621] mb-2">
+                1 Year Free Kennel King App
+              </h3>
+              <p className="font-sans text-sm text-[#5C6B63] leading-relaxed mb-5">
+                We created the <strong>Kennel King</strong> app specifically for ethical breeders to track heat cycles, progesterone timing, pedigrees, vet logs, and litters—and we include <strong>1 full year free</strong> for our new breeder buyers.
+              </p>
+              <Link
+                to="/kennel-king-support"
+                className="mt-auto inline-flex items-center gap-1.5 font-sans font-bold text-xs text-[#D46A4E] hover:text-[#2E5A44] underline"
+              >
+                Learn About Kennel King <ArrowRight size={13} />
+              </Link>
+            </div>
+          </div>
+        </div>
+
         {/* The Cost of Excellence */}
         <div className="mb-16 scroll-mt-24" id="cost-of-excellence">
           <div className="flex items-center gap-3 mb-6 pb-3 border-b border-[#DCD6C8]">
@@ -544,7 +626,7 @@ const BuyerEducation: React.FC<BuyerEducationProps> = ({ initialSection }) => {
                 <li className="flex items-start gap-3">
                   <CheckCircle2 size={18} className="text-[#2E5A44] shrink-0 mt-0.5" />
                   <span>
-                    <strong className="text-[#1C2621]">Specialized Reproductive Care:</strong> Every litter involves precision progesterone ovulation timing, artificial insemination, ultrasounds, and scheduled veterinary C-section delivery.
+                    <strong className="text-[#1C2621]">Holistic &amp; Specialized Reproductive Vet Care:</strong> Our dogs receive holistic veterinary wellness alongside precision progesterone ovulation timing, AI, ultrasounds, and scheduled C-section care.
                   </span>
                 </li>
                 <li className="flex items-start gap-3">
