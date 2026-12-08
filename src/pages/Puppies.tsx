@@ -4,30 +4,11 @@ import BreedPillarContent, { BREED_PILLAR_FAQS } from '../components/BreedPillar
 import SEO from '../components/SEO';
 import puppiesData from '../data/puppies.json';
 import seoData from '../data/seo.json';
+import { buildDogProductSchema } from '../utils/productSchema';
 
 interface PuppiesProps {
   initialBreed?: 'French Bulldog' | 'Mini English Bulldog';
 }
-
-const toAbsoluteUrl = (pathOrUrl: string): string => {
-  if (!pathOrUrl) return 'https://okcfrenchies.com/og/puppies.jpg?v=6';
-  return pathOrUrl.startsWith('http')
-    ? pathOrUrl
-    : `https://okcfrenchies.com${pathOrUrl.startsWith('/') ? '' : '/'}${pathOrUrl}`;
-};
-
-const toAvailability = (status: string): string => {
-  const s = (status || '').toLowerCase();
-  if (s === 'available') return 'https://schema.org/InStock';
-  if (s === 'pending') return 'https://schema.org/PreOrder';
-  return 'https://schema.org/SoldOut';
-};
-
-const slugifyDog = (name: string): string =>
-  String(name || '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
 
 const Puppies: React.FC<PuppiesProps> = ({ initialBreed }) => {
   const isMiniEnglish = initialBreed === 'Mini English Bulldog';
@@ -71,32 +52,19 @@ const Puppies: React.FC<PuppiesProps> = ({ initialBreed }) => {
     {
       "@context": "https://schema.org",
       "@type": "ItemList",
-      "itemListElement": schemaPuppies.map((puppy: any, index: number) => {
-        const numericPrice = Number((puppy.price || '').replace(/[^0-9.]/g, ''));
-        const isMini = (puppy.breed || '').toLowerCase().includes('mini');
-        const detailBase = isMini
-          ? 'https://okcfrenchies.com/mini-english-bulldog-puppies-for-sale'
-          : 'https://okcfrenchies.com/french-bulldog-puppies-for-sale';
-        const dogUrl = `${detailBase}/${slugifyDog(puppy.name)}`;
-        return {
+      "itemListElement": schemaPuppies
+        .map((puppy: any) =>
+          buildDogProductSchema(puppy, {
+            includeContext: false,
+            fallbackImage: pageImage
+          })
+        )
+        .filter((item): item is Record<string, any> => item !== null)
+        .map((item, index) => ({
           "@type": "ListItem",
           "position": index + 1,
-          "item": {
-            "@type": "Product",
-            "name": puppy.name,
-            "url": dogUrl,
-            "image": toAbsoluteUrl(puppy.image),
-            "description": puppy.description || `${puppy.breed || 'French Bulldog'} puppy named ${puppy.name}`,
-            "offers": {
-              "@type": "Offer",
-              "url": dogUrl,
-              "priceCurrency": "USD",
-              ...(numericPrice > 0 ? { "price": String(numericPrice) } : {}),
-              "availability": toAvailability(puppy.status)
-            }
-          }
-        };
-      })
+          "item": item
+        }))
     },
     {
       "@context": "https://schema.org",

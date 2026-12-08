@@ -18,6 +18,7 @@ import {
 import SEO from './SEO';
 import studsData from '../data/studs.json';
 import puppiesData from '../data/puppies.json';
+import { buildDogProductSchema } from '../utils/productSchema';
 
 const getString = (val: any): string => {
   if (val === null || val === undefined) return '';
@@ -719,22 +720,10 @@ const Gallery: React.FC<GalleryProps> = ({ filterType, title, subtitle, sheetNam
           onClick={closeModal}
         >
           {(() => {
-            const numericPrice = (selectedDog.price || '').replace(/[^0-9.]/g, '');
-            const statusLower = (selectedDog.status || '').toLowerCase();
-            const availability =
-              statusLower === 'sold' ||
-              statusLower.includes('keeper') ||
-              statusLower.includes('retained') ||
-              statusLower.includes('co-own')
-                ? 'https://schema.org/SoldOut'
-                : statusLower === 'pending'
-                ? 'https://schema.org/PreOrder'
-                : 'https://schema.org/InStock';
-            const absoluteImage = selectedDog.image
-              ? selectedDog.image.startsWith('http')
-                ? selectedDog.image
-                : `https://okcfrenchies.com${selectedDog.image}`
-              : undefined;
+            const productSchema = buildDogProductSchema(selectedDog, {
+              description:
+                selectedDog.description || `${selectedDog.breed} ${selectedDog.type} named ${selectedDog.name}`
+            });
 
             return (
               <SEO
@@ -744,24 +733,7 @@ const Gallery: React.FC<GalleryProps> = ({ filterType, title, subtitle, sheetNam
                   `${selectedDog.name} is an elite ${selectedDog.breed} ${selectedDog.type.toLowerCase()} featuring ${selectedDog.dna}.`
                 }
                 image={`https://okcfrenchies.com/og/dogs/${selectedDog.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}.jpg`}
-                schema={{
-                  '@context': 'https://schema.org',
-                  '@type': 'Product',
-                  name: selectedDog.name,
-                  ...(absoluteImage ? { image: absoluteImage } : {}),
-                  description:
-                    selectedDog.description || `${selectedDog.breed} ${selectedDog.type} named ${selectedDog.name}`,
-                  ...(numericPrice
-                    ? {
-                        offers: {
-                          '@type': 'Offer',
-                          priceCurrency: 'USD',
-                          price: numericPrice,
-                          availability
-                        }
-                      }
-                    : {})
-                }}
+                schema={productSchema ?? undefined}
               />
             );
           })()}

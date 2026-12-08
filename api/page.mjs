@@ -31,9 +31,67 @@ const toAbsoluteUrl = (pathOrUrl, fallback = `${SITE_URL}/og/home.jpg?${OG_VER}`
 
 const toAvailability = (status) => {
   const s = String(status || '').toLowerCase();
-  if (s === 'available') return 'https://schema.org/InStock';
+  if (s === 'available' || s === 'stud') return 'https://schema.org/InStock';
   if (s === 'pending') return 'https://schema.org/PreOrder';
   return 'https://schema.org/SoldOut';
+};
+
+const buildDogProductSchema = (dog, dogUrl, fallbackDescription, overrideName) => {
+  const numericPrice = Number(String(dog.price || '').replace(/[^0-9.]/g, ''));
+  if (!Number.isFinite(numericPrice) || numericPrice <= 0) return null;
+
+  const slug = slugify(dog.name);
+  const identifier = dog.id || slug;
+
+  return {
+    '@type': 'Product',
+    name: overrideName || dog.name,
+    url: dogUrl,
+    image: toAbsoluteUrl(dog.image),
+    description: dog.description || fallbackDescription || `${dog.breed} — ${dog.dna}`,
+    sku: identifier,
+    mpn: identifier,
+    brand: { '@type': 'Brand', name: 'OKC Frenchies' },
+    offers: {
+      '@type': 'Offer',
+      url: dogUrl,
+      priceCurrency: 'USD',
+      price: String(numericPrice),
+      availability: toAvailability(dog.status),
+      hasMerchantReturnPolicy: {
+        '@type': 'MerchantReturnPolicy',
+        applicableCountry: 'US',
+        returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted'
+      },
+      shippingDetails: {
+        '@type': 'OfferShippingDetails',
+        shippingRate: {
+          '@type': 'MonetaryAmount',
+          value: '0.00',
+          currency: 'USD'
+        },
+        shippingDestination: {
+          '@type': 'DefinedRegion',
+          addressCountry: 'US'
+        },
+        deliveryTime: {
+          '@type': 'ShippingDeliveryTime',
+          handlingTime: {
+            '@type': 'QuantitativeValue',
+            minValue: 1,
+            maxValue: 7,
+            unitCode: 'DAY'
+          },
+          transitTime: {
+            '@type': 'QuantitativeValue',
+            minValue: 0,
+            maxValue: 2,
+            unitCode: 'DAY'
+          }
+        }
+      }
+    }
+  };
 };
 
 const dogCanonicalUrl = (dog) => {
@@ -427,23 +485,19 @@ const buildJsonLd = ({ pathname, canonical, title, description, matchedDog, matc
   schemas.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumbs });
 
   if (matchedDog) {
-    const numericPrice = Number(String(matchedDog.price || '').replace(/[^0-9.]/g, ''));
-    schemas.push({
-      '@context': 'https://schema.org',
-      '@type': 'Product',
-      name: `${matchedDog.name} — ${matchedDog.breed || 'French Bulldog'}`,
-      url: canonical,
-      image: [toAbsoluteUrl(matchedDog.image)],
-      brand: { '@type': 'Brand', name: 'OKC Frenchies' },
-      description: matchedDog.description || description,
-      offers: {
-        '@type': 'Offer',
-        url: canonical,
-        priceCurrency: 'USD',
-        ...(numericPrice > 0 ? { price: String(numericPrice) } : {}),
-        availability: toAvailability(matchedDog.status)
-      }
-    });
+    const productSchema = buildDogProductSchema(
+      matchedDog,
+      canonical,
+      matchedDog.description || description,
+      `${matchedDog.name} — ${matchedDog.breed || 'French Bulldog'}`
+    );
+    if (productSchema) {
+      schemas.push({
+        '@context': 'https://schema.org',
+        ...productSchema,
+        image: [toAbsoluteUrl(matchedDog.image)]
+      });
+    }
   } else if (matchedPost) {
     const isoDate = toIsoDate(matchedPost.date);
     schemas.push({
@@ -476,32 +530,21 @@ const buildJsonLd = ({ pathname, canonical, title, description, matchedDog, matc
           return true;
         });
 
-    schemas.push({
-      '@context': 'https://schema.org',
-      '@type': 'ItemList',
-      itemListElement: items.map((dog, index) => {
-        const numericPrice = Number(String(dog.price || '').replace(/[^0-9.]/g, ''));
-        const dogUrl = dogCanonicalUrl(dog);
-        return {
+    const productItems = items
+      .map((dog) => buildDogProductSchema(dog, dogCanonicalUrl(dog), `${dog.breed} — ${dog.dna}`))
+      .filter(Boolean);
+
+    if (productItems.length > 0) {
+      schemas.push({
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        itemListElement: productItems.map((item, index) => ({
           '@type': 'ListItem',
           position: index + 1,
-          item: {
-            '@type': 'Product',
-            name: dog.name,
-            url: dogUrl,
-            image: toAbsoluteUrl(dog.image),
-            description: dog.description || `${dog.breed} — ${dog.dna}`,
-            offers: {
-              '@type': 'Offer',
-              url: dogUrl,
-              priceCurrency: 'USD',
-              ...(numericPrice > 0 ? { price: String(numericPrice) } : {}),
-              availability: toAvailability(dog.status)
-            }
-          }
-        };
-      })
-    });
+          item
+        }))
+      });
+    }
   }
 
   return schemas;
