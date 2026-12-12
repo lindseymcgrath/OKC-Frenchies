@@ -860,7 +860,11 @@ const Hero: React.FC = () => {
 
                     <div className="flex items-center justify-center gap-2 pt-2 text-xs text-[#5C6B63]">
                       <ShieldCheck size={15} className="text-[#2E5A44]" />
-                      <span>Health Tested • OKC Pickup or Flight Nanny Delivery</span>
+                      <span>
+                        {(selectedDog.breed || '').toLowerCase().includes('mini')
+                          ? 'AKC Registered • Holistic Vet Care • OKC Pickup or Flight Nanny'
+                          : '6-Panel Health Tested • OKC Pickup or Flight Nanny Delivery'}
+                      </span>
                     </div>
                   </div>
                 </div>

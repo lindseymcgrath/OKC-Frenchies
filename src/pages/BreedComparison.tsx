@@ -60,6 +60,12 @@ const COMPARISON_ROWS = [
     standardEnglish: 'Strict heat limits • Prone to overheating on short walks'
   },
   {
+    metric: 'Registration & Health Screening',
+    french: '6-panel DNA health-tested parents + holistic vet care',
+    miniEnglish: 'AKC registered + holistic vet care, shots & deworming',
+    standardEnglish: 'Varies by program—always verify vet records & registration'
+  },
+  {
     metric: 'Nutrition & Gut Support',
     french: 'Raw diet + Raw & Paw Co. bovine plasma from weaning',
     miniEnglish: 'Raw diet + Raw & Paw Co. bovine plasma from weaning',

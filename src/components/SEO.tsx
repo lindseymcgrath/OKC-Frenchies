@@ -13,7 +13,7 @@ interface SEOProps {
 
 const SEO: React.FC<SEOProps> = ({ 
   title = "OKC Frenchies | Sunlit Garden French & Mini English Bulldogs", 
-  description = "Health-tested French Bulldogs and Mini English Bulldogs raised in Oklahoma City.", 
+  description = "6-panel health-tested French Bulldogs and AKC-registered Mini English Bulldogs raised in Oklahoma City on raw nutrition + bovine plasma.", 
   image = "https://okcfrenchies.com/og/home.jpg?v=6",
   url = "https://okcfrenchies.com/",
   type = "website",

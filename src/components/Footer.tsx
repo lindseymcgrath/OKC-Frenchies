@@ -13,7 +13,7 @@ const Footer: React.FC = () => {
               🌿 OKC Frenchies <span className="italic font-normal text-[#D46A4E]">&amp; Mini Bulldogs</span>
             </Link>
             <p className="font-sans text-[#5C6B63] text-sm leading-relaxed max-w-sm mb-4">
-              Raised in the sunlight in Oklahoma City. 6-panel health-tested French Bulldogs and Mini English Bulldogs with rare coat genetics, sound structure, and sweet family temperaments.
+              Raised in the sunlight in Oklahoma City. 6-panel health-tested French Bulldogs and AKC-registered Mini English Bulldogs raised in-home on raw nutrition + bovine plasma with holistic vet care.
             </p>
             <p className="font-sans text-xs font-bold text-[#2E5A44]">
               Oklahoma City, Edmond, Norman, Tulsa &amp; Nationwide Flight Nanny

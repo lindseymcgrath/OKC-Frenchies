@@ -39,7 +39,7 @@ const Home: React.FC = () => {
       "@type": "LocalBusiness",
       "@id": "https://okcfrenchies.com/#localbusiness",
       "name": "OKC Frenchies",
-      "description": "Health-tested French Bulldog and Mini English Bulldog puppies & stud service raised underfoot in our Oklahoma City home on a raw diet + bovine plasma, with Flight Nanny delivery nationwide.",
+      "description": "6-panel health-tested French Bulldog puppies & stud service plus AKC-registered Mini English Bulldog puppies raised underfoot in our Oklahoma City home on a raw diet + bovine plasma, with Flight Nanny delivery nationwide.",
       "image": "https://okcfrenchies.com/IMG_3894.png",
       "url": "https://okcfrenchies.com",
       "telephone": "+1-405-300-8482",
@@ -69,10 +69,10 @@ const Home: React.FC = () => {
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "Are OKC Frenchies French Bulldog and Mini English Bulldog puppies health-tested?",
+          "name": "Are your French Bulldogs health-tested and are your Mini English Bulldogs AKC registered?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. Every OKC Frenchies breeding pair undergoes comprehensive 6-panel genetic health testing, and puppies are raised underfoot inside our Oklahoma City home on a raw diet fortified with clinical bovine plasma."
+            "text": "Yes. Our French Bulldog breeding pairs and studs undergo comprehensive 6-panel DNA health testing, and our Mini English Bulldog puppies are AKC registered. All puppies across both breeds receive holistic vet care, up-to-date shots and deworming, and are raised underfoot in our Oklahoma City home on a raw diet fortified with clinical bovine plasma."
           }
         },
         {

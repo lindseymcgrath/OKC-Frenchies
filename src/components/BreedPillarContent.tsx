@@ -30,9 +30,9 @@ export const BREED_PILLAR_FAQS: Record<BreedPillarVariant, BreedFaqItem[]> = {
         'Our Momma Poppi Mini English Bulldog puppies range from $4,000 to $5,000 depending on rare Tri Merle or Lilac Tri genetics and structure. Text Lindsey or Eric at 405.300.8482 for current videos and pet or breeding options.'
     },
     {
-      question: 'How are your Mini English Bulldogs health-tested and raised?',
+      question: 'Are your Mini English Bulldogs AKC registered and how are they raised?',
       answer:
-        'Every breeding pair undergoes 6-panel genetic health testing. All puppies are raised underfoot inside our Oklahoma City home and transitioned onto a whole-food raw diet fortified with clinical bovine plasma for gut immunity, coat shine, and clean skin.'
+        'Yes—our Mini English Bulldog puppies are AKC registered, up to date on age-appropriate shots and deworming with holistic vet care, raised underfoot inside our Oklahoma City home, and weaned onto a whole-food raw diet fortified with clinical bovine plasma (plus 15% off Raw & Paw Co. for a full year).'
     },
     {
       question: 'Can I reserve a Mini English Bulldog puppy if I live outside Oklahoma?',
@@ -110,8 +110,8 @@ const VARIANT_COPY: Record<
         body: 'Heavy bone, deep wrinkles, and wide chests in an apartment- and travel-friendly Mini English frame without oversized joint strain.'
       },
       {
-        title: '6-Panel DNA Cleared',
-        body: 'Parents are screened for breed-relevant inherited conditions so every Lilac Tri and Chocolate Tri Merle pup starts strong.'
+        title: 'AKC Registered & Holistic Vet Cared',
+        body: 'Every Mini English Bulldog puppy is AKC registered, current on shots and deworming, and supported by our holistic veterinary care.'
       },
       {
         title: 'Raw Diet + Bovine Plasma',

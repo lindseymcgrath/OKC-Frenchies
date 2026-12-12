@@ -54,16 +54,16 @@ const SCAM_CHECKLIST_ITEMS: ScamCheckItem[] = [
   {
     id: 'realistic-pricing',
     tag: 'Step 3 • Price Reality',
-    title: 'Confirm Pricing Matches Real Health-Tested Breeding Costs',
+    title: 'Confirm Pricing Matches Real In-Home Breeding Costs',
     detail:
-      'Walk away immediately from $600–$1,000 ads for Fluffy Frenchies or Lilac Tri Mini English Bulldogs. Legitimate 6-panel tested, C-section whelped litters start around $3,000–$5,000+.'
+      'Walk away immediately from $600–$1,000 ads for Fluffy Frenchies or Lilac Tri Mini English Bulldogs. Legitimate in-home, vet-cared C-section litters (6-panel tested Frenchies and AKC-registered Mini English Bulldogs) start around $3,000–$5,000+.'
   },
   {
     id: 'dna-health',
-    tag: 'Step 4 • Genetics & Vet',
-    title: 'Review 6-Panel DNA Health Testing & Vet Care Records',
+    tag: 'Step 4 • Vet & Registration',
+    title: 'Review Vet Records, Registration & Applicable DNA Panels',
     detail:
-      'Verify parent genetic clearances (CMR1, DM, HUU, JHC, Cystinuria, CDDY/IVDD awareness) plus age-appropriate vaccinations, deworming dates, and veterinary wellness exam documentation.'
+      'Verify age-appropriate vaccinations, deworming records, holistic/wellness vet exam proof, AKC registration (for Mini English Bulldogs), and 6-panel DNA health clearances (for French Bulldogs).'
   },
   {
     id: 'no-cargo',
@@ -144,7 +144,7 @@ const BuyerEducation: React.FC<BuyerEducationProps> = ({ initialSection }) => {
     ? 'French & Mini English Bulldog Puppy Scam Prevention Checklist | OKC Frenchies'
     : seoData.BuyerEducation.title;
   const pageDescription = isChecklistRoute
-    ? 'Interactive 8-point puppy scam prevention checklist for French Bulldog and Mini English Bulldog buyers: live FaceTime proof-of-life, 6-panel DNA checks, pricing reality, and safe in-cabin Flight Nanny rules.'
+    ? 'Interactive 8-point puppy scam prevention checklist for French Bulldog and Mini English Bulldog buyers: live FaceTime proof-of-life, vet & registration checks, pricing reality, and safe in-cabin Flight Nanny rules.'
     : seoData.BuyerEducation.description;
   const pageUrl = isChecklistRoute
     ? 'https://okcfrenchies.com/scam-prevention-checklist'
@@ -320,6 +320,12 @@ const BuyerEducation: React.FC<BuyerEducationProps> = ({ initialSection }) => {
                   <CheckCircle2 size={16} className="text-[#2E5A44] shrink-0 mt-0.5" />
                   <span>
                     <strong className="text-[#1C2621]">Joint &amp; Fold Prep:</strong> Use low sofa/bed ramps while heavy growth plates close, keep a microfiber towel near water bowls to dab chin folds dry, and prioritize raw anti-inflammatory feeding.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 size={16} className="text-[#2E5A44] shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-[#1C2621]">Registration &amp; Perks:</strong> AKC registered, up to date on shots and deworming with holistic vet care, raised on raw + bovine plasma, and includes 15% off Raw &amp; Paw Co. for 1 full year.
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
@@ -620,7 +626,7 @@ const BuyerEducation: React.FC<BuyerEducationProps> = ({ initialSection }) => {
                 <li className="flex items-start gap-3">
                   <CheckCircle2 size={18} className="text-[#2E5A44] shrink-0 mt-0.5" />
                   <span>
-                    <strong className="text-[#1C2621]">6-Panel Health Testing:</strong> Every breeding dog undergoes comprehensive genetic health testing ensuring pairings protect puppies from hereditary disease.
+                    <strong className="text-[#1C2621]">6-Panel DNA Testing (Frenchies) &amp; AKC Registration (Mini English):</strong> Every French Bulldog breeding dog undergoes 6-panel genetic health testing, and our Mini English Bulldog litters are AKC registered with complete holistic vet wellness care, shots, and deworming.
                   </span>
                 </li>
                 <li className="flex items-start gap-3">

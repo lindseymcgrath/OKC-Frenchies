@@ -152,7 +152,7 @@ const ROUTE_META = {
   '/mini-english-bulldog-puppies-for-sale': {
     title: 'Mini English Bulldog Puppies for Sale in Oklahoma City | OKC Frenchies',
     description:
-      'Available Chocolate Tri Merle, Lilac Tri Merle & Lilac Tri Mini English Bulldog puppies raised underfoot in our Oklahoma City home on a raw diet + clinical bovine plasma.',
+      'Available AKC-registered Chocolate Tri Merle, Lilac Tri Merle & Lilac Tri Mini English Bulldog puppies raised underfoot in OKC on a raw diet + bovine plasma with holistic vet care.',
     image: `${SITE_URL}/og/mini-english-puppies.jpg?${OG_VER}`,
     canonical: `${SITE_URL}/mini-english-bulldog-puppies-for-sale`,
     label: 'Mini English Bulldog Puppies'
@@ -160,7 +160,7 @@ const ROUTE_META = {
   '/mini-english-bulldogs': {
     title: 'Mini English Bulldog Puppies for Sale in Oklahoma City | OKC Frenchies',
     description:
-      'Available Chocolate Tri Merle, Lilac Tri Merle & Lilac Tri Mini English Bulldog puppies raised underfoot in our Oklahoma City home on a raw diet + clinical bovine plasma.',
+      'Available AKC-registered Chocolate Tri Merle, Lilac Tri Merle & Lilac Tri Mini English Bulldog puppies raised underfoot in OKC on a raw diet + bovine plasma with holistic vet care.',
     image: `${SITE_URL}/og/mini-english-puppies.jpg?${OG_VER}`,
     canonical: `${SITE_URL}/mini-english-bulldog-puppies-for-sale`,
     label: 'Mini English Bulldog Puppies'
@@ -168,7 +168,7 @@ const ROUTE_META = {
   '/english-bulldog-puppies': {
     title: 'Mini English Bulldog Puppies for Sale in Oklahoma City | OKC Frenchies',
     description:
-      'Available Chocolate Tri Merle, Lilac Tri Merle & Lilac Tri Mini English Bulldog puppies raised underfoot in our Oklahoma City home on a raw diet + clinical bovine plasma.',
+      'Available AKC-registered Chocolate Tri Merle, Lilac Tri Merle & Lilac Tri Mini English Bulldog puppies raised underfoot in OKC on a raw diet + bovine plasma with holistic vet care.',
     image: `${SITE_URL}/og/mini-english-puppies.jpg?${OG_VER}`,
     canonical: `${SITE_URL}/mini-english-bulldog-puppies-for-sale`,
     label: 'English Bulldog Puppies'
@@ -281,7 +281,7 @@ const ROUTE_META = {
   '/scam-prevention-checklist': {
     title: 'French & Mini English Bulldog Puppy Scam Prevention Checklist | OKC Frenchies',
     description:
-      'Interactive 8-point puppy scam prevention checklist for French Bulldog and Mini English Bulldog buyers: live FaceTime proof-of-life, 6-panel DNA checks, pricing reality, and safe in-cabin Flight Nanny rules.',
+      'Interactive 8-point puppy scam prevention checklist for French Bulldog and Mini English Bulldog buyers: live FaceTime proof-of-life, vet & registration checks, pricing reality, and safe in-cabin Flight Nanny rules.',
     image: `${SITE_URL}/og/buyer-education.jpg?${OG_VER}`,
     canonical: `${SITE_URL}/scam-prevention-checklist`,
     label: 'Puppy Scam Prevention Checklist'
@@ -432,7 +432,7 @@ const buildJsonLd = ({ pathname, canonical, title, description, matchedDog, matc
       '@id': `${SITE_URL}/#localbusiness`,
       name: 'OKC Frenchies',
       description:
-        'Health-tested French Bulldog and Mini English Bulldog puppies & stud service raised underfoot in Oklahoma City on a raw diet + bovine plasma, with Flight Nanny delivery nationwide.',
+        '6-panel health-tested French Bulldog puppies & stud service plus AKC-registered Mini English Bulldog puppies raised underfoot in Oklahoma City on a raw diet + bovine plasma with holistic vet care.',
       image: `${SITE_URL}/IMG_3894.png`,
       url: SITE_URL,
       telephone: '+1-405-300-8482',

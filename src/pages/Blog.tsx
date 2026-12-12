@@ -239,7 +239,7 @@ const Blog: React.FC = () => {
                 Meet Our Available French &amp; Mini English Bulldogs
               </h2>
               <p className="text-sm text-white/80 mt-1 max-w-xl">
-                6-panel genetic health-tested parents, raised underfoot in Oklahoma City on a raw diet + bovine plasma.
+                6-panel health-tested French Bulldogs and AKC-registered Mini English Bulldogs, raised underfoot in Oklahoma City on a raw diet + bovine plasma.
               </p>
             </div>
             <div className="flex flex-wrap gap-2.5 shrink-0">
