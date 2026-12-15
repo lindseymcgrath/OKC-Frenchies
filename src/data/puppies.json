@@ -13,8 +13,12 @@
     "pedigreeLink": "",
     "type": "Puppy",
     "gender": "Female",
-    "image": "/images/puppies/brulee-2.webp",
+    "image": "/images/puppies/brulee-3.webp",
     "media": [
+      {
+        "type": "image",
+        "url": "/images/puppies/brulee-3.webp"
+      },
       {
         "type": "image",
         "url": "/images/puppies/brulee-2.webp"
@@ -66,12 +70,12 @@
   {
     "id": "puppies-2",
     "name": "Alex",
-    "status": "Available",
+    "status": "SOLD",
     "dna": "Fluffy Lilac & Tan",
     "dna_technical": "at/at, B/b, co/co, d/d, EM/e, n/Int, n/S, l1/l4",
     "price": "$3,000",
-    "description": "Visual Fluffy Lilac & Tan male French Bulldog puppy raised in-home in Oklahoma City on a raw diet + clinical bovine plasma.",
-    "altText": "Alex - Available male Fluffy Lilac and Tan French Bulldog puppy in Oklahoma City",
+    "description": "Visual Fluffy Lilac & Tan male French Bulldog puppy raised in-home in Oklahoma City on a raw diet + clinical bovine plasma — now found his loving forever home.",
+    "altText": "Alex - Sold male Fluffy Lilac and Tan French Bulldog puppy in Oklahoma City",
     "videoUrl": "",
     "breed": "French Bulldog",
     "pedigreeLink": "",
@@ -341,8 +345,12 @@
     "pedigreeLink": "",
     "type": "Puppy",
     "gender": "Female",
-    "image": "/images/puppies/biscotti-2.webp",
+    "image": "/images/puppies/biscotti-3.webp",
     "media": [
+      {
+        "type": "image",
+        "url": "/images/puppies/biscotti-3.webp"
+      },
       {
         "type": "image",
         "url": "/images/puppies/biscotti-2.webp"
