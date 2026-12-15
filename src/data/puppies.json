@@ -1,5 +1,47 @@
 [
   {
+    "id": "puppies-9",
+    "name": "Brulee",
+    "status": "Available",
+    "dna": "Lilac Tri",
+    "dna_technical": "",
+    "price": "$5,000",
+    "description": "Lilac Tri female — the last available Mini English Bulldog puppy from Momma Poppi's AKC-registered litter, raised underfoot in Oklahoma City on a raw diet + bovine plasma.",
+    "altText": "Brulee - Last available female Lilac Tri Mini English Bulldog puppy",
+    "videoUrl": "",
+    "breed": "Mini English Bulldog",
+    "pedigreeLink": "",
+    "type": "Puppy",
+    "gender": "Female",
+    "image": "/images/puppies/brulee-2.webp",
+    "media": [
+      {
+        "type": "image",
+        "url": "/images/puppies/brulee-2.webp"
+      },
+      {
+        "type": "image",
+        "url": "/images/puppies/brulee-1.webp"
+      },
+      {
+        "type": "image",
+        "url": "/images/puppies/brulee.webp"
+      },
+      {
+        "type": "image",
+        "url": "/images/puppies/poppi-litter.webp"
+      },
+      {
+        "type": "image",
+        "url": "/images/puppies/poppi.webp"
+      },
+      {
+        "type": "image",
+        "url": "/images/puppies/cafecito.webp"
+      }
+    ]
+  },
+  {
     "id": "puppies-1",
     "name": "Shuffin",
     "status": "Available",
@@ -288,12 +330,12 @@
   {
     "id": "puppies-8",
     "name": "Biscotti",
-    "status": "Available",
+    "status": "Keeper • Retained",
     "dna": "Chocolate Tri",
     "dna_technical": "",
-    "price": "$5,000",
-    "description": "Chocolate Tri female Mini English Bulldog puppy from Momma Poppi's litter, raised underfoot in Oklahoma City on a raw diet + bovine plasma.",
-    "altText": "Biscotti - Available female Chocolate Tri Mini English Bulldog puppy",
+    "price": "Retained",
+    "description": "Chocolate Tri female Mini English Bulldog from Momma Poppi's litter — retained as a keeper by OKC Frenchies.",
+    "altText": "Biscotti - Retained keeper female Chocolate Tri Mini English Bulldog",
     "videoUrl": "",
     "breed": "Mini English Bulldog",
     "pedigreeLink": "",
@@ -312,48 +354,6 @@
       {
         "type": "image",
         "url": "/images/puppies/biscotti.webp"
-      },
-      {
-        "type": "image",
-        "url": "/images/puppies/poppi-litter.webp"
-      },
-      {
-        "type": "image",
-        "url": "/images/puppies/poppi.webp"
-      },
-      {
-        "type": "image",
-        "url": "/images/puppies/cafecito.webp"
-      }
-    ]
-  },
-  {
-    "id": "puppies-9",
-    "name": "Brulee",
-    "status": "Available",
-    "dna": "Lilac Tri",
-    "dna_technical": "",
-    "price": "$5,000",
-    "description": "Lilac Tri female Mini English Bulldog puppy from Momma Poppi's litter, raised underfoot in Oklahoma City on a raw diet + bovine plasma.",
-    "altText": "Brulee - Available female Lilac Tri Mini English Bulldog puppy",
-    "videoUrl": "",
-    "breed": "Mini English Bulldog",
-    "pedigreeLink": "",
-    "type": "Puppy",
-    "gender": "Female",
-    "image": "/images/puppies/brulee-2.webp",
-    "media": [
-      {
-        "type": "image",
-        "url": "/images/puppies/brulee-2.webp"
-      },
-      {
-        "type": "image",
-        "url": "/images/puppies/brulee-1.webp"
-      },
-      {
-        "type": "image",
-        "url": "/images/puppies/brulee.webp"
       },
       {
         "type": "image",

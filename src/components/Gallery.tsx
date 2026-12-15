@@ -93,7 +93,7 @@ const getGardenPill = (dog: DogData): string => {
   if (nameLower === 'brew') return '✨ Sleepy Sweetheart • Merle';
   if (nameLower === 'bean') return '✨ Lilac Tri Cuddle Bug';
   if (nameLower === 'biscotti') return '✨ Sweet Chocolate Tri';
-  if (nameLower === 'brulee') return '✨ Sweet Lilac Tri';
+  if (nameLower === 'brulee') return '✨ Last Available Mini English • Lilac Tri';
   if (nameLower === 'alex') return '✨ Visual Fluffy Gentleman';
   if (nameLower === 'shuffin') return '✨ One-of-a-Kind Floodle';
 
@@ -486,7 +486,7 @@ const Gallery: React.FC<GalleryProps> = ({ filterType, title, subtitle, sheetNam
                             >
                               @bulldogcartelsd
                             </a>{' '}
-                            (Sire), along with their Chocolate &amp; Lilac Tri Mini English Bulldog litter — featuring retained/co-own boy <strong>Jellyroll</strong> and littermates <strong>Phatty Patty</strong>, <strong>Bean</strong>, <strong>Biscotti</strong>, <strong>Brulee</strong>, and <strong>Brew</strong>.
+                            (Sire), along with their Chocolate &amp; Lilac Tri Mini English Bulldog litter — featuring last available girl <strong>Brulee</strong> alongside retained keepers <strong>Biscotti</strong> and <strong>Jellyroll</strong> and placed littermates <strong>Phatty Patty</strong>, <strong>Bean</strong>, and <strong>Brew</strong>.
                           </p>
                         </div>
                       </div>

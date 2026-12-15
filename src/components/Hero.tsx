@@ -50,7 +50,7 @@ const getGardenBadge = (dog: DogItem): string => {
   if (nameLower === 'brew') return '✨ Sleepy Sweetheart • Merle';
   if (nameLower === 'bean') return '✨ Lilac Tri Cuddle Bug';
   if (nameLower === 'biscotti') return '✨ Sweet Chocolate Tri';
-  if (nameLower === 'brulee') return '✨ Sweet Lilac Tri';
+  if (nameLower === 'brulee') return '✨ Last Available Mini English • Lilac Tri';
   if (nameLower === 'alex') return '✨ Visual Fluffy Gentleman';
   if (nameLower === 'shuffin') return '✨ One-of-a-Kind Floodle';
 
@@ -63,16 +63,16 @@ const getGardenBadge = (dog: DogItem): string => {
 };
 
 const FEATURED_ORDER = [
+  'brulee',
   'alice',
   'arya',
-  'phatty patty',
-  'bean',
-  'biscotti',
-  'brulee',
   'alex',
   'shuffin',
-  'brew',
-  'jellyroll'
+  'biscotti',
+  'jellyroll',
+  'phatty patty',
+  'bean',
+  'brew'
 ];
 
 const getStatusSortRank = (status?: string): number => {
