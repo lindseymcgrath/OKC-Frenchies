@@ -70,6 +70,12 @@ interface GalleryProps {
   initialBreed?: string;
 }
 
+const isAvailablePuppyStatus = (status?: string): boolean => {
+  if (!status) return true;
+  const s = status.toLowerCase();
+  return s === 'available' || s === 'pending';
+};
+
 const getDogSortRank = (status?: string): number => {
   if (!status) return 0;
   const s = status.toLowerCase();
@@ -306,6 +312,9 @@ const Gallery: React.FC<GalleryProps> = ({ filterType, title, subtitle, sheetNam
       ? selectedDog.media[activeMediaIndex]
       : null;
 
+  const visibleDogs =
+    filterType === 'Puppy' ? dogs.filter((d) => isAvailablePuppyStatus(d.status)) : dogs;
+
   return (
     <section className="py-14 bg-[#F6F4EE] text-[#1C2621] relative min-h-screen">
       <div className="max-w-[1340px] mx-auto px-6 relative z-10">
@@ -328,9 +337,9 @@ const Gallery: React.FC<GalleryProps> = ({ filterType, title, subtitle, sheetNam
                     : 'bg-white text-[#1C2621] border-[#DCD6C8] hover:border-[#2E5A44]'
                 }`}
               >
-                All ({dogs.length})
+                All ({visibleDogs.length})
               </button>
-              {Array.from(new Set(dogs.map((d) => d.breed || 'French Bulldog'))).map((breed) => (
+              {Array.from(new Set(visibleDogs.map((d) => d.breed || 'French Bulldog'))).map((breed) => (
                 <button
                   key={breed}
                   onClick={() => setActiveBreedFilter(breed)}
@@ -386,11 +395,11 @@ const Gallery: React.FC<GalleryProps> = ({ filterType, title, subtitle, sheetNam
 
         {!loading && !error && (
           <div className="space-y-16">
-            {/* DOGS BY BREED (AVAILABLE, RETAINED, AND SOLD ALUMNI) */}
-            {Array.from(new Set(dogs.map((d) => d.breed || 'French Bulldog')))
+            {/* AVAILABLE DOGS BY BREED */}
+            {Array.from(new Set(visibleDogs.map((d) => d.breed || 'French Bulldog')))
               .filter((breed) => activeBreedFilter === 'All' || activeBreedFilter === breed)
               .map((breed) => {
-                const dogsForBreed = dogs
+                const dogsForBreed = visibleDogs
                   .filter((d) => (d.breed || 'French Bulldog') === breed)
                   .sort((a, b) => getDogSortRank(a.status) - getDogSortRank(b.status));
 
@@ -500,6 +509,11 @@ const Gallery: React.FC<GalleryProps> = ({ filterType, title, subtitle, sheetNam
                         const currentSrc = photos[currentIdx] || dog.image;
                         const statusLower = (dog.status || '').toLowerCase();
                         const isSold = statusLower === 'sold';
+                        const isRetained =
+                          statusLower.includes('keeper') ||
+                          statusLower.includes('retained') ||
+                          statusLower.includes('co-own');
+                        const isUnavailable = isSold || isRetained;
                         const isPending = statusLower === 'pending';
                         const isParentOrLitterPhoto =
                           currentSrc.includes('cafecito') ||
@@ -525,15 +539,15 @@ const Gallery: React.FC<GalleryProps> = ({ filterType, title, subtitle, sheetNam
                                     src={currentSrc}
                                     alt={dog.altText || `${dog.name} - ${dog.dna} ${dog.breed}`}
                                     className={
-                                      isSold
+                                      isUnavailable
                                         ? 'w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500'
                                         : 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-500'
                                     }
                                     onError={() => handleImageError(dog.id)}
                                   />
-                                  {isSold && !isParentOrLitterPhoto && (
+                                  {isUnavailable && !isParentOrLitterPhoto && (
                                     <span className="absolute top-4 left-1/2 -translate-x-1/2 whitespace-nowrap bg-[#B84A39]/95 text-white border border-white/30 font-sans font-extrabold text-[11px] uppercase tracking-[0.14em] px-4 py-1 rounded-full shadow-md pointer-events-none z-10">
-                                      SOLD
+                                      {isSold ? 'SOLD' : 'UNAVAILABLE'}
                                     </span>
                                   )}
                                   {currentSrc.includes('cafecito') && (
@@ -588,7 +602,7 @@ const Gallery: React.FC<GalleryProps> = ({ filterType, title, subtitle, sheetNam
                                 className={`inline-block font-sans font-bold text-[12px] px-3.5 py-1 rounded-full shadow-xs ${
                                   dog.type === 'Stud'
                                     ? 'bg-[#2E5A44] text-white'
-                                    : isSold
+                                    : isUnavailable
                                     ? 'bg-[#B84A39] text-white'
                                     : isPending
                                     ? 'bg-[#E8DFC8] text-[#5C533E]'
@@ -643,9 +657,9 @@ const Gallery: React.FC<GalleryProps> = ({ filterType, title, subtitle, sheetNam
                             </a>
 
                             <div className="mt-auto pt-3 px-2 border-t border-[#F0ECE1] flex items-center justify-between">
-                              {isSold ? (
-                                <span className="font-sans font-extrabold text-[15px] uppercase tracking-wider text-[#B84A39]">
-                                  Sold
+                              {isUnavailable ? (
+                                <span className="font-sans font-extrabold text-[14px] uppercase tracking-wider text-[#B84A39]">
+                                  {isSold ? 'Sold' : 'Unavailable'}
                                 </span>
                               ) : (
                                 <span className="font-sans font-extrabold text-[18px] text-[#D46A4E]">
@@ -654,14 +668,14 @@ const Gallery: React.FC<GalleryProps> = ({ filterType, title, subtitle, sheetNam
                               )}
                               <span
                                 className={`font-sans font-bold text-[13px] px-4 py-2 rounded-full transition-colors ${
-                                  isSold
+                                  isUnavailable
                                     ? 'bg-[#F0ECE1] group-hover:bg-[#1C2621] text-[#5C6B63] group-hover:text-white'
                                     : 'bg-[#E3EFE8] group-hover:bg-[#2E5A44] text-[#2E5A44] group-hover:text-white'
                                 }`}
                               >
                                 {dog.type === 'Stud'
                                   ? 'Stud Info →'
-                                  : isSold
+                                  : isUnavailable
                                   ? 'View Details →'
                                   : 'Inquire →'}
                               </span>
@@ -876,13 +890,19 @@ const Gallery: React.FC<GalleryProps> = ({ filterType, title, subtitle, sheetNam
 
             {/* Right Info Panel */}
             {(() => {
-              const selectedIsSold = (selectedDog.status || '').toLowerCase() === 'sold';
+              const selectedStatusLower = (selectedDog.status || '').toLowerCase();
+              const selectedIsSold = selectedStatusLower === 'sold';
+              const selectedIsRetained =
+                selectedStatusLower.includes('keeper') ||
+                selectedStatusLower.includes('retained') ||
+                selectedStatusLower.includes('co-own');
+              const selectedIsUnavailable = selectedIsSold || selectedIsRetained;
               return (
                 <div className="w-full md:w-2/5 p-6 sm:p-8 overflow-y-auto bg-white flex flex-col">
                   <div className="flex flex-wrap items-center gap-2 mb-3">
                     <span
                       className={`font-sans font-bold text-xs px-3 py-1 rounded-full ${
-                        selectedIsSold
+                        selectedIsUnavailable
                           ? 'bg-[#FDECE8] text-[#B84A39]'
                           : 'bg-[#E3EFE8] text-[#2E5A44]'
                       }`}
@@ -945,11 +965,15 @@ const Gallery: React.FC<GalleryProps> = ({ filterType, title, subtitle, sheetNam
 
                     <div className="pt-2 border-t border-[#E2DDD2] flex items-center justify-between">
                       <span className="text-xs font-bold uppercase tracking-wider text-[#5C6B63]">
-                        {selectedIsSold ? 'Status' : sheetName === 'Studs' ? 'Stud Fee' : 'Price'}
+                        {selectedIsUnavailable ? 'Status' : sheetName === 'Studs' ? 'Stud Fee' : 'Price'}
                       </span>
                       {selectedIsSold ? (
                         <span className="font-display font-bold text-xl text-[#B84A39]">
                           SOLD • Found Home
+                        </span>
+                      ) : selectedIsRetained ? (
+                        <span className="font-display font-bold text-xl text-[#B84A39]">
+                          Retained • Unavailable
                         </span>
                       ) : (
                         <span className="font-display font-bold text-2xl text-[#D46A4E]">
@@ -984,6 +1008,8 @@ const Gallery: React.FC<GalleryProps> = ({ filterType, title, subtitle, sheetNam
                     >
                       {selectedIsSold
                         ? 'Ask About Similar Puppies'
+                        : selectedIsRetained
+                        ? 'Ask About Co-Own or Similar Puppies'
                         : sheetName === 'Studs'
                         ? 'Lock In Stud Service'
                         : `Ask About ${selectedDog.name}`}{' '}

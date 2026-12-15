@@ -337,6 +337,11 @@ const Hero: React.FC = () => {
             const currentSrc = photos[currentIdx] || dog.image;
             const statusLower = (dog.status || '').toLowerCase();
             const isSold = statusLower === 'sold';
+            const isRetained =
+              statusLower.includes('keeper') ||
+              statusLower.includes('retained') ||
+              statusLower.includes('co-own');
+            const isUnavailable = isSold || isRetained;
             const isPending = statusLower === 'pending';
             const isParentOrLitterPhoto =
               currentSrc.includes('cafecito') ||
@@ -355,14 +360,14 @@ const Hero: React.FC = () => {
                     src={currentSrc}
                     alt={dog.altText || `${dog.name} - ${dog.dna} ${dog.breed}`}
                     className={
-                      isSold
+                      isUnavailable
                         ? 'w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500'
                         : 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-500'
                     }
                   />
-                  {isSold && !isParentOrLitterPhoto && (
+                  {isUnavailable && !isParentOrLitterPhoto && (
                     <span className="absolute top-4 left-1/2 -translate-x-1/2 whitespace-nowrap bg-[#B84A39]/95 text-white border border-white/30 font-sans font-extrabold text-[11px] uppercase tracking-[0.14em] px-4 py-1 rounded-full shadow-md pointer-events-none z-10">
-                      SOLD
+                      {isSold ? 'SOLD' : 'UNAVAILABLE'}
                     </span>
                   )}
                   {currentSrc.includes('cafecito') && (
@@ -414,7 +419,7 @@ const Hero: React.FC = () => {
                 <div className="relative z-10 -mt-3.5 mb-1">
                   <span
                     className={`inline-block font-sans font-bold text-[12px] px-3.5 py-1 rounded-full shadow-xs ${
-                      isSold
+                      isUnavailable
                         ? 'bg-[#B84A39] text-white'
                         : isPending
                         ? 'bg-[#E8DFC8] text-[#5C533E]'
@@ -463,9 +468,9 @@ const Hero: React.FC = () => {
 
                 {/* Price & Action Footer */}
                 <div className="mt-auto pt-3 px-2 border-t border-[#F0ECE1] flex items-center justify-between">
-                  {isSold ? (
-                    <span className="font-sans font-extrabold text-[15px] uppercase tracking-wider text-[#B84A39]">
-                      Sold
+                  {isUnavailable ? (
+                    <span className="font-sans font-extrabold text-[14px] uppercase tracking-wider text-[#B84A39]">
+                      {isSold ? 'Sold' : 'Unavailable'}
                     </span>
                   ) : (
                     <span className="font-sans font-extrabold text-[18px] text-[#D46A4E]">
@@ -479,12 +484,12 @@ const Hero: React.FC = () => {
                       openDogModal(dog, currentIdx);
                     }}
                     className={`font-sans font-bold text-[13px] px-4 py-2 rounded-full transition-colors cursor-pointer ${
-                      isSold
+                      isUnavailable
                         ? 'bg-[#F0ECE1] hover:bg-[#1C2621] text-[#5C6B63] hover:text-white'
                         : 'bg-[#E3EFE8] hover:bg-[#2E5A44] text-[#2E5A44] hover:text-white'
                     }`}
                   >
-                    {isSold ? 'View Details →' : 'Inquire →'}
+                    {isUnavailable ? 'View Details →' : 'Inquire →'}
                   </button>
                 </div>
               </div>
@@ -736,13 +741,19 @@ const Hero: React.FC = () => {
 
             {/* Right: Puppy Details & Inquiry Button */}
             {(() => {
-              const selectedIsSold = (selectedDog.status || '').toLowerCase() === 'sold';
+              const selectedStatusLower = (selectedDog.status || '').toLowerCase();
+              const selectedIsSold = selectedStatusLower === 'sold';
+              const selectedIsRetained =
+                selectedStatusLower.includes('keeper') ||
+                selectedStatusLower.includes('retained') ||
+                selectedStatusLower.includes('co-own');
+              const selectedIsUnavailable = selectedIsSold || selectedIsRetained;
               return (
                 <div className="w-full md:w-2/5 p-6 sm:p-8 overflow-y-auto flex flex-col bg-white">
                   <div className="flex items-center gap-2 mb-3">
                     <span
                       className={`font-sans font-bold text-xs px-3 py-1 rounded-full ${
-                        selectedIsSold
+                        selectedIsUnavailable
                           ? 'bg-[#FDECE8] text-[#B84A39]'
                           : 'bg-[#E3EFE8] text-[#2E5A44]'
                       }`}
@@ -791,11 +802,15 @@ const Hero: React.FC = () => {
 
                     <div className="pt-2 border-t border-[#E2DDD2] flex items-center justify-between">
                       <span className="text-xs font-bold uppercase tracking-wider text-[#5C6B63]">
-                        {selectedIsSold ? 'Status' : selectedDog.type === 'Stud' ? 'Stud Fee' : 'Price'}
+                        {selectedIsUnavailable ? 'Status' : selectedDog.type === 'Stud' ? 'Stud Fee' : 'Price'}
                       </span>
                       {selectedIsSold ? (
                         <span className="font-display font-bold text-xl text-[#B84A39]">
                           SOLD • Found Home
+                        </span>
+                      ) : selectedIsRetained ? (
+                        <span className="font-display font-bold text-xl text-[#B84A39]">
+                          Retained • Unavailable
                         </span>
                       ) : (
                         <span className="font-display font-bold text-2xl text-[#D46A4E]">
@@ -830,6 +845,8 @@ const Hero: React.FC = () => {
                     >
                       {selectedIsSold
                         ? 'Ask About Similar Puppies'
+                        : selectedIsRetained
+                        ? 'Ask About Co-Own or Similar Puppies'
                         : selectedDog.type === 'Stud'
                         ? `Book Stud Service with ${selectedDog.name}`
                         : `Ask About ${selectedDog.name}`}{' '}
